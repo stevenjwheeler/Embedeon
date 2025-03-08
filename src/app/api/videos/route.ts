@@ -1,0 +1,24 @@
+import { NextRequest, NextResponse } from 'next/server';
+import axios from 'axios';
+import { BACKEND_URL } from '../config';
+
+export async function GET(req: NextRequest) {
+  try {
+    const token = req.headers.get('Authorization')?.split(' ')[1];
+
+    if (!token) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const response = await axios.get(`${BACKEND_URL}/videos`, {
+      headers: {
+        'Authorization': `Bearer ${token}`,
+      },
+    });
+
+    return NextResponse.json(response.data, { status: response.status });
+  } catch (error: unknown) {
+    const errorMessage = error.response?.data?.error || error.message;
+    return NextResponse.json({ error: errorMessage }, { status: error.response?.status || 500 });
+  }
+}
