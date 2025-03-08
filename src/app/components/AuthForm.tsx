@@ -1,5 +1,16 @@
-import { useState, ChangeEvent } from 'react';
+"use client";
+
 import axios from 'axios';
+import { 
+  VStack, 
+  Input, 
+  Button, 
+  Text,
+  Box, 
+} from "@chakra-ui/react";
+import { useForm } from "react-hook-form";
+import { Field } from "@/components/ui/field";
+import { toaster } from "@/components/ui/toaster";
 
 interface AuthFormProps {
   isRegistering: boolean;
@@ -7,104 +18,164 @@ interface AuthFormProps {
   setMessage: (message: string) => void;
   setIsLoggedIn: (isLoggedIn: boolean) => void;
   fetchVideos: () => void;
-  message: string;
 }
 
-const AuthForm = ({ isRegistering, onToggle, setMessage, setIsLoggedIn, fetchVideos, message }: AuthFormProps) => {
-  const [username, setUsername] = useState<string>('');
-  const [email, setEmail] = useState<string>('');
-  const [password, setPassword] = useState<string>('');
+interface FormValues {
+  username: string;
+  email: string;
+  password: string;
+}
 
-  const validateEmail = (email: string) => {
-    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return re.test(email);
-  };
-
-  const handleSubmit = async () => {
-    // Client-side validation
-    if (isRegistering) {
-      if (!username || !email || !password) {
-        setMessage('Username, email and password are required.');
-        return;
-      }
-      if (!validateEmail(email)) {
-        setMessage('Please enter a valid email address.');
-        return;
-      }
-    } else {
-      if (!username || !password) {
-        setMessage('Username and password are required.');
-        return;
-      }
+const AuthForm = ({ isRegistering, onToggle, setMessage, setIsLoggedIn, fetchVideos }: AuthFormProps) => {
+  const { handleSubmit, register, formState: { errors }, reset } = useForm<FormValues>({
+    defaultValues: {
+      username: "",
+      email: "",
+      password: ""
     }
+  });
 
+  const onSubmit = async (data: FormValues) => {
     try {
       if (isRegistering) {
         // Register new user
-        const response = await axios.post('/api/register', {
-          username,
-          email,
-          password,
+        const registerResponse = await axios.post("/api/register", {
+          username: data.username,
+          email: data.email,
+          password: data.password,
         });
-        setMessage(response.data.message);
-      } else {
-        // Log in existing user
-        const response = await axios.post('/api/login', {
-          username,
-          password,
+        toaster.create({
+          title: registerResponse.data.message,
         });
-        // Check if the response contains a token
-        if (response.data.token) {
+
+        // Automatically log in the user after successful registration
+        const loginResponse = await axios.post("/api/login", {
+          username: data.username,
+          password: data.password,
+        });
+
+        if (loginResponse.data.token) {
           // Store the token in local storage
-          localStorage.setItem('token', response.data.token);
+          localStorage.setItem("token", loginResponse.data.token);
           // Set logged in state
           setIsLoggedIn(true);
-          // Set the message to null
-          setMessage('');
-          // Fetch the videos
           fetchVideos();
         } else {
-          setMessage('An unexpected error occurred');
+          setMessage("An unexpected error occurred during login");
+        }
+
+        reset();
+      } else {
+        // Log in existing user
+        const loginResponse = await axios.post("/api/login", {
+          username: data.username,
+          password: data.password,
+        });
+
+        if (loginResponse.data.token) {
+          // Store the token in local storage
+          localStorage.setItem("token", loginResponse.data.token);
+          // Set logged in state
+          setIsLoggedIn(true);
+          fetchVideos();
+        } else {
+          setMessage("An unexpected error occurred");
         }
       }
     } catch (error: unknown) {
       // Extract the error message from the response
-      const errorMessage = error.response?.data?.error || 'An unexpected error occurred';
+      let errorMessage = "An unexpected error occurred";
+      if (axios.isAxiosError(error) && error.response) {
+        errorMessage = error.response.data?.error || errorMessage;
+      }
       setMessage(errorMessage);
     }
   };
 
   return (
-    <div className="form">
-      {isRegistering && (
-        <input
-          type="email"
-          placeholder="Email"
-          value={email}
-          onChange={(e: ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}
-        />
-      )}
-      <input
-        type="text"
-        placeholder="Username"
-        value={username}
-        onChange={(e: ChangeEvent<HTMLInputElement>) => setUsername(e.target.value)}
-      />
-      <input
-        type="password"
-        placeholder="Password"
-        value={password}
-        onChange={(e: ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)}
-      />
-      <button onClick={handleSubmit}>{isRegistering ? 'Register' : 'Login'}</button>
-      <p style={{ marginTop: '2rem' }}>
-        {isRegistering ? 'Already have an account?' : "Don't have an account?"}
-        <button onClick={onToggle}>
-          {isRegistering ? 'Login' : 'Register'}
-        </button>
-      </p>
-      {message && <p className="message">{message}</p>}
-    </div>
+    <Box
+      as="form"
+      onSubmit={handleSubmit(onSubmit)}
+      p={6}
+      borderRadius="lg"
+      width="full"
+      boxShadow="inner"
+    >
+      <VStack gap={4} width="full">
+
+        {isRegistering && (
+          <Field
+            label="Email"
+            invalid={!!errors.email}
+            errorText={errors.email?.message}
+          >
+            <Input
+              id="email"
+              placeholder="Your email"
+              {...register("email", {
+                required: isRegistering ? "Email is required" : false,
+                pattern: {
+                  value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                  message: "Please enter a valid email address"
+                }
+              })}
+            />
+          </Field>
+        )}
+
+        <Field
+          label="Username"
+          invalid={!!errors.username}
+          errorText={errors.username?.message}
+        >
+          <Input
+            id="username"
+            placeholder="Your username"
+            {...register("username", {
+              required: "Username is required"
+            })}
+          />
+        </Field>
+
+        <Field
+          label="Password"
+          invalid={!!errors.password}
+          errorText={errors.password?.message}
+        >
+            <Input
+              id="password"
+              placeholder="Your password"
+              type="password"
+              {...register("password", {
+                required: "Password is required",
+                minLength: {
+                  value: 8,
+                  message: "Password must be at least 8 characters"
+                }
+              })}
+            />
+        </Field>
+
+        <Button
+          width="full"
+          colorScheme="blue"
+          type="submit"
+        >
+          {isRegistering ? "Register" : "Login"}
+        </Button>
+
+        <Text fontSize="sm" mt={5}>
+          {isRegistering ? "Already have an account?" : "Don't have an account?"}
+          <Button 
+            onClick={onToggle} 
+            ml={4}
+            type="button"
+          >
+            {isRegistering ? "Login" : "Register"}
+          </Button>
+        </Text>
+      </VStack>
+    </Box>
   );
 };
 

@@ -1,5 +1,13 @@
-import { ChangeEvent } from 'react';
+"use client";
+
+import { ChangeEvent, useRef, useState } from 'react';
 import axios from 'axios';
+import { 
+  Input, 
+  VStack, 
+  Progress
+} from '@chakra-ui/react';
+import { toaster } from "@/components/ui/toaster";
 
 interface VideoUploadProps {
   setMessage: (message: string) => void;
@@ -7,15 +15,31 @@ interface VideoUploadProps {
 }
 
 const VideoUpload = ({ setMessage, fetchVideos }: VideoUploadProps) => {
+  const [isLoading, setIsLoading] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
   const handleFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) {
-      setMessage('Please select a video file to upload.');
+      toaster.create({
+        title: 'Please select a video file to upload.',
+      });
+      return;
+    }
+
+    // Validate file type
+    if (!file.type.startsWith('video/')) {
+      toaster.create({
+        title: 'Invalid file type. Please select a video file.',
+      });
       return;
     }
 
     const formData = new FormData();
     formData.append('video', file);
+
+    setIsLoading(true);
 
     try {
       const token = localStorage.getItem('token');
@@ -24,19 +48,55 @@ const VideoUpload = ({ setMessage, fetchVideos }: VideoUploadProps) => {
           'Content-Type': 'multipart/form-data',
           'Authorization': `Bearer ${token}`,
         },
+        onUploadProgress: (progressEvent) => {
+          const percentCompleted = progressEvent.total 
+            ? Math.round((progressEvent.loaded * 100) / progressEvent.total) 
+            : 0;
+          setProgress(percentCompleted);
+        }
       });
-      setMessage('Video uploaded successfully.');
+      toaster.create({
+        title: 'Video uploaded successfully.',
+      });
       fetchVideos();
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
     } catch (error: unknown) {
-      const errorMessage = error.response?.data?.error || 'An unexpected error occurred';
+      const errorMessage = axios.isAxiosError(error) && error.response?.data?.error 
+        ? error.response.data.error 
+        : 'An unexpected error occurred';
       setMessage(errorMessage);
+      toaster.create({
+        title: errorMessage,
+      });
+    } finally {
+      setIsLoading(false);
+      setProgress(0);
     }
   };
 
   return (
-    <div className="upload-form">
-      <input type="file" onChange={handleFileChange} />
-    </div>
+    <VStack gap={4} width="full">
+      <Input 
+        ref={fileInputRef}
+        type="file" 
+        accept="video/*"
+        boxShadow={"inner"}
+        borderRadius="xl"
+        alignContent={"center"}
+        onChange={handleFileChange} 
+      />
+      {isLoading && (
+        <Progress.Root value={progress} size="sm" width="full">
+          <Progress.Track>
+            <Progress.Range />
+          </Progress.Track>
+          <Progress.Label>Uploading...</Progress.Label>
+          <Progress.ValueText> {progress}%</Progress.ValueText>
+        </Progress.Root>
+      )}
+    </VStack>
   );
 };
 

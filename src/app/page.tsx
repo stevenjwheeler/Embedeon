@@ -5,18 +5,33 @@ import { fetchVideos, handleLogout } from './utils';
 import AuthForm from './components/AuthForm';
 import VideoUpload from './components/VideoUpload';
 import VideoList from './components/VideoList';
-import Message from './components/Message';
+import { 
+  Flex,
+  Heading, 
+  Text, 
+  VStack, 
+  Button,
+  Card,
+  CardBody,
+  CardHeader,
+  Separator
+} from '@chakra-ui/react';
+import { Toaster, toaster } from "@/components/ui/toaster"
 
 const HomePage = () => {
   const [isRegistering, setIsRegistering] = useState<boolean>(false);
-  const [message, setMessage] = useState<string>('');
   const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
   interface Video {
-    _id: string;
-    url: string;
+    internalname: string;
     originalname: string;
   }
   const [videos, setVideos] = useState<Video[]>([]);
+
+  const handleSetMessage = (msg: string) => {
+    toaster.create({
+      title: msg
+    });
+  };
 
   useEffect(() => {
     // Check if the user is already logged in
@@ -24,7 +39,7 @@ const HomePage = () => {
     if (token) {
       setIsLoggedIn(true);
       if (token) {
-        fetchVideos(token, setVideos, setMessage);
+        fetchVideos(token, setVideos, handleSetMessage);
       }
     }
   }, []);
@@ -35,49 +50,75 @@ const HomePage = () => {
 
   if (isLoggedIn) {
     return (
-      <div className="container">
-        <h1>Embedeon</h1>
-        <div className="divider"/>
-        <p>Upload a new video to generate an embed:</p>
-        <VideoUpload setMessage={setMessage} fetchVideos={() => {
-          const token = localStorage.getItem('token');
-          if (token) {
-            fetchVideos(token, setVideos, setMessage);
-          }
-        }} />
-        <Message message={message} />
-        <div className="divider"/>
-        <p>Your uploaded videos and embeds:</p>
-        <VideoList videos={videos} fetchVideos={() => {
-          const token = localStorage.getItem('token');
-          if (token) {
-            fetchVideos(token, setVideos, setMessage);
-          }
-        }} setMessage={setMessage} />
-        <div className="divider"/>
-        <button onClick={logout}>Logout</button>
-      </div>
+      <Flex height="100vh" padding={5} alignItems="center" justifyContent="center" py={8}>
+        <Toaster />
+        <Card.Root maxW="xl" w="full" shadow='xl'>
+          <CardHeader>
+            <Heading as="h1" size="xl">Embedeon</Heading>
+          </CardHeader>
+          <Separator mt={5}/>
+          <CardBody>
+            <VStack gap={6} width="full">
+              <Text fontSize="lg" alignSelf="flex-start">Upload a new video to generate an embed:</Text>
+              <VideoUpload 
+                setMessage={handleSetMessage} 
+                fetchVideos={() => {
+                  const token = localStorage.getItem('token');
+                  if (token) {
+                    fetchVideos(token, setVideos, handleSetMessage);
+                  }
+                }} 
+              />
+              <Text fontSize="lg" alignSelf="flex-start">Your uploaded videos and embeds:</Text>
+              <VideoList 
+                videos={videos} 
+                fetchVideos={() => {
+                  const token = localStorage.getItem('token');
+                  if (token) {
+                    fetchVideos(token, setVideos, handleSetMessage);
+                  }
+                }} 
+                setMessage={handleSetMessage} 
+              />
+              <Button backgroundColor={"red.400"} onClick={logout} width="200px">
+                Logout
+              </Button>
+            </VStack>
+          </CardBody>
+        </Card.Root>
+      </Flex>
     );
   }
 
   return (
-    <div className="container">
-      <h1>Embedeon</h1>
-      <p>Embedeon is a 100% free service that lets you upload videos and generate embeds to use in posts on Patreon.</p>
-      <AuthForm
-        isRegistering={isRegistering}
-        onToggle={() => setIsRegistering(!isRegistering)}
-        setMessage={setMessage}
-        setIsLoggedIn={setIsLoggedIn}
-        fetchVideos={() => {
-          const token = localStorage.getItem('token');
-          if (token) {
-            fetchVideos(token, setVideos, setMessage);
-          }
-        }}
-        message={message}
-      />
-    </div>
+    <Flex height="100vh" alignItems="center" justifyContent="center" py={8}>
+      <Toaster />
+      <Card.Root maxW="lg" w="full" shadow='xl'>
+        <CardHeader>
+          <Heading as="h1" size="xl">Embedeon</Heading>
+        </CardHeader>
+        <Separator mt={5}/>
+        <CardBody>
+          <VStack gap={6} width="full">
+            <Text fontSize="lg">
+              Embedeon is a 100% free service that lets you upload videos and generate embeds to use in posts on Patreon.
+            </Text>
+            <AuthForm
+              isRegistering={isRegistering}
+              onToggle={() => setIsRegistering(!isRegistering)}
+              setMessage={handleSetMessage}
+              setIsLoggedIn={setIsLoggedIn}
+              fetchVideos={() => {
+                const token = localStorage.getItem('token');
+                if (token) {
+                  fetchVideos(token, setVideos, handleSetMessage);
+                }
+              }}
+            />
+          </VStack>
+        </CardBody>
+      </Card.Root>
+    </Flex>
   );
 };
 
