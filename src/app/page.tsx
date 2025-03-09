@@ -1,45 +1,45 @@
 "use client";
 
-import { useState, useEffect } from 'react';
-import { fetchVideos, handleLogout } from './utils';
-import AuthForm from './components/AuthForm';
-import VideoUpload from './components/VideoUpload';
-import VideoList from './components/VideoList';
-import { 
+import { useState, useEffect } from "react";
+import { fetchVideos, handleLogout } from "./utils";
+import AuthForm from "./components/AuthForm";
+import VideoUpload from "./components/VideoUpload";
+import VideoList from "./components/VideoList";
+import {
   Flex,
-  Heading, 
-  Text, 
-  VStack, 
+  Heading,
+  Text,
+  VStack,
+  HStack,
   Button,
   Card,
   CardBody,
   CardHeader,
-  Separator
-} from '@chakra-ui/react';
-import { Toaster, toaster } from "@/components/ui/toaster"
+  Separator,
+  Alert,
+} from "@chakra-ui/react";
+import { Toaster } from "@/components/ui/toaster";
+import { Tooltip } from "@/components/ui/tooltip";
+import { FiSettings, FiLogOut } from "react-icons/fi";
+import SettingsDialog from "./components/SettingsDialog";
 
 const HomePage = () => {
   const [isRegistering, setIsRegistering] = useState<boolean>(false);
   const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
+  const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
   interface Video {
     internalname: string;
     originalname: string;
   }
   const [videos, setVideos] = useState<Video[]>([]);
 
-  const handleSetMessage = (msg: string) => {
-    toaster.create({
-      title: msg
-    });
-  };
-
   useEffect(() => {
     // Check if the user is already logged in
-    const token = localStorage.getItem('token');
+    const token = localStorage.getItem("token");
     if (token) {
       setIsLoggedIn(true);
       if (token) {
-        fetchVideos(token, setVideos, handleSetMessage);
+        fetchVideos(token, setVideos);
       }
     }
   }, []);
@@ -50,42 +50,98 @@ const HomePage = () => {
 
   if (isLoggedIn) {
     return (
-      <Flex height="100vh" padding={5} alignItems="center" justifyContent="center" py={8}>
+      <Flex
+        height="100vh"
+        padding={5}
+        alignItems="center"
+        justifyContent="center"
+        py={8}
+      >
         <Toaster />
-        <Card.Root maxW="xl" w="full" shadow='xl'>
-          <CardHeader>
-            <Heading as="h1" size="xl">Embedeon</Heading>
+        <Card.Root maxW="xl" w="full" shadow="xl">
+          <CardHeader display="flex" justifyContent="space-between">
+            <HStack>
+              <Heading as="h1" size="xl">
+                Embedeon
+                <Text fontSize="xs" color="gray.500">
+                  A free service by OasisLab
+                </Text>
+              </Heading>
+              <HStack position="absolute" right="20px">
+                <Tooltip content="Settings">
+                  <Button
+                    aria-label="Settings"
+                    size="sm"
+                    width="40px"
+                    height="40px"
+                    onClick={() => setIsSettingsOpen(true)}
+                  >
+                    <FiSettings />
+                  </Button>
+                </Tooltip>
+                <Tooltip content="Logout">
+                  <Button
+                    aria-label="Logout"
+                    size="sm"
+                    width="40px"
+                    height="40px"
+                    backgroundColor={"red.400"}
+                    onClick={logout}
+                  >
+                    <FiLogOut />
+                  </Button>
+                </Tooltip>
+              </HStack>
+            </HStack>
           </CardHeader>
-          <Separator mt={5}/>
+          <Separator mt={5} />
           <CardBody>
             <VStack gap={6} width="full">
-              <Text fontSize="lg" alignSelf="flex-start">Upload a new video to generate an embed:</Text>
-              <VideoUpload 
-                setMessage={handleSetMessage} 
+              <Text fontSize="lg" alignSelf="flex-start">
+                Upload a new video to generate an embed:
+              </Text>
+              <VideoUpload
                 fetchVideos={() => {
-                  const token = localStorage.getItem('token');
+                  const token = localStorage.getItem("token");
                   if (token) {
-                    fetchVideos(token, setVideos, handleSetMessage);
+                    fetchVideos(token, setVideos);
                   }
-                }} 
+                }}
               />
-              <Text fontSize="lg" alignSelf="flex-start">Your uploaded videos and embeds:</Text>
-              <VideoList 
-                videos={videos} 
+              <Text fontSize="lg" alignSelf="flex-start">
+                Your uploaded videos and embeds:
+              </Text>
+              <VideoList
+                videos={videos}
                 fetchVideos={() => {
-                  const token = localStorage.getItem('token');
+                  const token = localStorage.getItem("token");
                   if (token) {
-                    fetchVideos(token, setVideos, handleSetMessage);
+                    fetchVideos(token, setVideos);
                   }
-                }} 
-                setMessage={handleSetMessage} 
+                }}
               />
-              <Button backgroundColor={"red.400"} onClick={logout} width="200px">
-                Logout
-              </Button>
             </VStack>
           </CardBody>
+          <Alert.Root
+            status="info"
+            variant="subtle"
+            size="sm"
+            flexDirection="row"
+            alignItems="center"
+            justifyContent="center"
+          >
+            <Alert.Indicator />
+            <Alert.Title>
+              Embedeon is 100% free to use, but relies on donations to keep the
+              service running. If you find this service useful, please consider
+              donating to support the service.
+            </Alert.Title>
+          </Alert.Root>
         </Card.Root>
+        <SettingsDialog
+            isOpen={isSettingsOpen}
+            onClose={() => setIsSettingsOpen(false)}
+          />
       </Flex>
     );
   }
@@ -93,25 +149,30 @@ const HomePage = () => {
   return (
     <Flex height="100vh" alignItems="center" justifyContent="center" py={8}>
       <Toaster />
-      <Card.Root maxW="lg" w="full" shadow='xl'>
+      <Card.Root maxW="lg" w="full" shadow="xl">
         <CardHeader>
-          <Heading as="h1" size="xl">Embedeon</Heading>
+          <Heading as="h1" size="xl">
+            Embedeon
+            <Text fontSize="xs" color="gray.500">
+              A free service by OasisLab
+            </Text>
+          </Heading>
         </CardHeader>
-        <Separator mt={5}/>
+        <Separator mt={5} />
         <CardBody>
           <VStack gap={6} width="full">
             <Text fontSize="lg">
-              Embedeon is a 100% free service that lets you upload videos and generate embeds to use in posts on Patreon.
+              Embedeon is a 100% free service that lets you upload videos and
+              generate embeds to use in posts on Patreon.
             </Text>
             <AuthForm
               isRegistering={isRegistering}
               onToggle={() => setIsRegistering(!isRegistering)}
-              setMessage={handleSetMessage}
               setIsLoggedIn={setIsLoggedIn}
               fetchVideos={() => {
-                const token = localStorage.getItem('token');
+                const token = localStorage.getItem("token");
                 if (token) {
-                  fetchVideos(token, setVideos, handleSetMessage);
+                  fetchVideos(token, setVideos);
                 }
               }}
             />
