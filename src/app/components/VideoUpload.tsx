@@ -10,11 +10,10 @@ import {
 import { toaster } from "@/components/ui/toaster";
 
 interface VideoUploadProps {
-  setMessage: (message: string) => void;
   fetchVideos: () => void;
 }
 
-const VideoUpload = ({ setMessage, fetchVideos }: VideoUploadProps) => {
+const VideoUpload = ({ fetchVideos }: VideoUploadProps) => {
   const [isLoading, setIsLoading] = useState(false);
   const [progress, setProgress] = useState(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -24,6 +23,7 @@ const VideoUpload = ({ setMessage, fetchVideos }: VideoUploadProps) => {
     if (!file) {
       toaster.create({
         title: 'Please select a video file to upload.',
+        type: 'error',
       });
       return;
     }
@@ -32,7 +32,11 @@ const VideoUpload = ({ setMessage, fetchVideos }: VideoUploadProps) => {
     if (!file.type.startsWith('video/')) {
       toaster.create({
         title: 'Invalid file type. Please select a video file.',
+        type: 'error',
       });
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
       return;
     }
 
@@ -57,6 +61,7 @@ const VideoUpload = ({ setMessage, fetchVideos }: VideoUploadProps) => {
       });
       toaster.create({
         title: 'Video uploaded successfully.',
+        type: 'success',
       });
       fetchVideos();
       if (fileInputRef.current) {
@@ -66,9 +71,9 @@ const VideoUpload = ({ setMessage, fetchVideos }: VideoUploadProps) => {
       const errorMessage = axios.isAxiosError(error) && error.response?.data?.error 
         ? error.response.data.error 
         : 'An unexpected error occurred';
-      setMessage(errorMessage);
       toaster.create({
         title: errorMessage,
+        type: 'error',
       });
     } finally {
       setIsLoading(false);
