@@ -30,7 +30,8 @@ const TermsAndPrivacyDialog = ({
           <Tabs.Root defaultValue="TOS">
             <Tabs.List>
               <Tabs.Trigger value="TOS">Terms of Service</Tabs.Trigger>
-              <Tabs.Trigger value="Privacy Policy">Privacy Policy</Tabs.Trigger>
+              <Tabs.Trigger value="PP">Privacy Policy</Tabs.Trigger>
+              <Tabs.Trigger value="COPY">Copyright and IP Policy</Tabs.Trigger>
             </Tabs.List>
             <Tabs.Content value="TOS">
               <Box
@@ -50,61 +51,94 @@ const TermsAndPrivacyDialog = ({
                   bound by the terms and provisions of this agreement. In
                   addition, when using Embedeon’s particular services, you shall
                   be subject to any posted guidelines or rules applicable to
-                  such services.
+                  such services, including this Terms of Service.
                   <br />
                   <br />
                   <b>2. Description of Service</b>
                   <br />
                   Embedeon is a free service provided by OasisLab that allows
-                  users to upload videos and generate embeds for use in posts on
-                  Patreon. The service is provided &quot;as is&quot; and
-                  &quot;as available&quot; without any warranties of any kind.
+                  users to upload videos and generate embeds for use primarily in posts on
+                  Patreon. The service is provided &quot;as is&quot; and &quot;as available&quot;
+                  without any warranties of any kind.
                   <br />
                   <br />
-                  <b>3. User Conduct</b>
+                  <b>3. User Responsibilities</b>
                   <br />
-                  You agree to use Embedeon only for lawful purposes. You agree
-                  not to take any action that might compromise the security of
-                  the site, render the site inaccessible to others, or otherwise
-                  cause damage to the site or its content. You agree not to
-                  alter, modify, or access any of the site’s system content or
-                  features in a manner not explicitly permitted. This does not
-                  restrict your ability to upload and manage your own content as
-                  intended by the service.
-                  <br />
-                  <br />
-                  <b>4. Prohibited Content</b>
-                  <br />
-                  You agree not to upload, embed, or otherwise make available
-                  any content that:
-                  <br />
-                  - Is illegal, harmful, threatening, abusive, harassing,
-                  defamatory, vulgar, obscene, libelous, invasive of
-                  another&apos;s privacy, hateful, or racially, ethnically, or
-                  otherwise objectionable.
-                  <br />
-                  - You do not have a right to make available under any law or
-                  under contractual or fiduciary relationships.
-                  <br />
-                  - Infringes any patent, trademark, trade secret, copyright, or
-                  other proprietary rights of any party.
-                  <br />
-                  - Contains software viruses or any other computer code, files,
-                  or programs designed to interrupt, destroy, or limit the
-                  functionality of any computer software, hardware, or
-                  telecommunications equipment.
+                  As a user of Embedeon, you are responsible for:
+                  <br />- <b>Account Security:</b> Keeping your account
+                  credentials secure and ensuring unauthorized access to your
+                  account does not occur.
+                  <br />- <b>Content Compliance:</b> Ensuring that all content
+                  you upload or share adheres to these Terms of Service and any
+                  applicable laws.
+                  <br />- <b>Reporting Violations:</b> Reporting any suspected
+                  violations of this agreement to support@oasislab.com.
                   <br />
                   <br />
-                  <b>5. Termination</b>
+                  <b>4. Prohibited Activities</b>
                   <br />
-                  We reserve the right to terminate or suspend your access to
-                  Embedeon at any time, without notice, for conduct that we
-                  believe violates these Terms of Service or is harmful to other
-                  users of the service, us, or third parties, or for any other
-                  reason.
+                  You agree not to use Embedeon for any of the following
+                  purposes:
+                  <br />- <b>Illegal Activities:</b> Engaging in unlawful
+                  activities, including uploading, posting, or sharing content
+                  that is illegal, harmful, threatening, abusive or otherwise questionable.
+                  <br />- <b>Intellectual Property Infringement:</b> Violating
+                  the copyright, trademark, or other intellectual property
+                  rights of others.
+                  <br />- <b>Malicious Content:</b> Distributing viruses,
+                  malware, or any harmful code that could compromise the service
+                  or user systems.
+                  <br />- <b>Unauthorized Access:</b> Attempting to access,
+                  disrupt, or compromise systems, user accounts, or the service
+                  infrastructure without permission.
+                  <br />- <b>Interference:</b> Interfering with or disrupting
+                  the functionality, security, or accessibility of the service.
+                  <br />- <b>Impersonation:</b> Misrepresenting your identity,
+                  affiliation, or authority within the service.
+                  <br />- <b>Data Harvesting:</b> Collecting or storing personal
+                  data of other users without their explicit consent.
                   <br />
                   <br />
-                  <b>6. Modifications to Service</b>
+                  <b>5. Adult Content</b>
+                  <br />
+                  Embedeon allows the uploading and embedding of adult content, 
+                  provided that they follow these rules:
+                  <br />- <b>Age Restriction:</b> You must be at least 18 years
+                  old to upload or view adult content.
+                  <br />- <b>Consent:</b> All individuals depicted in adult
+                  content must be over the age of 18 and have given their consent.
+                  <br />- <b>Compliance:</b> Adult content must comply with all
+                  applicable laws and regulations.
+                  <br />- <b>Safe sharing:</b> Embeds of adult content must be
+                  shared responsibly and not be made available to individuals who
+                  are not of legal age. (e.g. Patreon, this means that you should only
+                  embed that content in posts that are marked as adult.)
+                  <br />- <b>Follows embed site TOS:</b> The terms of service of the
+                  platform (e.g. Patreon) where the embed is shared to must allow for
+                  the sharing of adult content and all rules related to such content
+                  must be followed, including age restrictions and content guidelines.
+                  <br />
+                  <br />
+                  <b>6. Termination</b>
+                  <br />
+                  We reserve the right to investigate and take appropriate
+                  action against any violations of this agreement. Such action
+                  may include, but is not limited to:
+                  <br />
+                  - Removing or modifying infringing content.
+                  <br />
+                  - Terminating or suspending user accounts.
+                  <br />
+                  - Reporting illegal activities or misconduct to the
+                  appropriate authorities.
+                  <br />
+                  We also reserve the right to terminate or suspend your access
+                  to Embedeon at any time, without notice, for any conduct that
+                  we believe violates these Terms of Service or is harmful to
+                  other users, us, or third parties.
+                  <br />
+                  <br />
+                  <b>7. Modifications to Service</b>
                   <br />
                   We reserve the right to modify or discontinue, temporarily or
                   permanently, the service (or any part thereof) with or without
@@ -113,16 +147,15 @@ const TermsAndPrivacyDialog = ({
                   suspension, or discontinuance of the service.
                   <br />
                   <br />
-                  <b>7. Disclaimer of Warranties</b>
+                  <b>8. Disclaimer of Warranties</b>
                   <br />
                   You expressly understand and agree that your use of the
                   service is at your sole risk. The service is provided on an
-                  &quot;as is&quot; and &quot;as available&quot; basis. Embedeon
-                  expressly disclaims all warranties of any kind, whether
-                  express or implied.
+                  &quot;as is&quot; and &quot;as available&quot; basis. Embedeon expressly disclaims
+                  all warranties of any kind, whether express or implied.
                   <br />
                   <br />
-                  <b>8. Limitation of Liability</b>
+                  <b>9. Limitation of Liability</b>
                   <br />
                   You expressly understand and agree that Embedeon (and by
                   extension, OasisLab) shall not be liable for any direct,
@@ -134,14 +167,14 @@ const TermsAndPrivacyDialog = ({
                   service.
                   <br />
                   <br />
-                  <b>9. Governing Law</b>
+                  <b>10. Governing Law</b>
                   <br />
                   These Terms of Service shall be governed by and construed in
                   accordance with the laws of the jurisdiction in which Embedeon
                   operates, without regard to its conflict of law provisions.
                   <br />
                   <br />
-                  <b>10. Contact Information</b>
+                  <b>11. Contact Information</b>
                   <br />
                   If you have any questions about these Terms of Service, please
                   contact us at support@oasislab.com.
@@ -150,7 +183,7 @@ const TermsAndPrivacyDialog = ({
                 </Text>
               </Box>
             </Tabs.Content>
-            <Tabs.Content value="Privacy Policy">
+            <Tabs.Content value="PP">
               <Box
                 maxH="400px"
                 overflowY="auto"
@@ -263,6 +296,116 @@ const TermsAndPrivacyDialog = ({
                   <br />
                   <br />
                 </Text>
+              </Box>
+            </Tabs.Content>
+            <Tabs.Content value="COPY">
+              <Box
+                maxH="400px"
+                overflowY="auto"
+                p={4}
+                borderWidth={1}
+                borderRadius="md"
+              >
+                <b>Copyright and Intellectual Property Policy</b>
+                <br />
+                <br />
+                <b>1. Introduction</b>
+                <br />
+                Embedeon respects the intellectual property rights of others and
+                expects its users to do the same. This Copyright and
+                Intellectual Property Policy (&quot;Policy&quot;) outlines our procedures
+                for addressing claims of copyright and intellectual property
+                infringement.
+                <br />
+                <br />
+                <b>2. Reporting Copyright and IP Infringement</b>
+                <br />
+                If you believe that your copyrighted work or other intellectual
+                property rights have been infringed upon through our service,
+                please provide our designated Copyright Agent with the following
+                information:
+                <br />
+                - Identification of the copyrighted work or intellectual
+                property that you claim has been infringed.
+                <br />
+                - Identification of the material that you claim is infringing
+                and where it is located on the service.
+                <br />
+                - Your contact information, including your name, address,
+                telephone number, and email address.
+                <br />
+                - A statement by you that you have a good faith belief that the
+                disputed use is not authorized by the copyright owner, its
+                agent, or the law.
+                <br />
+                - A statement by you, made under penalty of perjury, that the
+                above information in your notice is accurate and that you are
+                the copyright or intellectual property owner or authorized to
+                act on the copyright or intellectual property owner&apos;s behalf.
+                <br />
+                - Your electronic or physical signature.
+                <br />
+                <br />
+                Please send this information to our designated Copyright Agent
+                at:
+                <br />
+                <b>Email:</b> support@oasislab.com
+                <br />
+                <br />
+                <b>3. Counter-Notification</b>
+                <br />
+                If you believe that your content was removed or disabled by
+                mistake or misidentification, you may submit a
+                counter-notification to our Copyright Agent with the following
+                information:
+                <br />
+                - Identification of the material that has been removed or to
+                which access has been disabled, and the location at which the
+                material appeared before it was removed or disabled.
+                <br />
+                - A statement by you, made under penalty of perjury, that you
+                have a good faith belief that the material was removed or
+                disabled as a result of mistake or misidentification of the
+                material to be removed or disabled.
+                <br />
+                - Your contact information, including your name, address,
+                telephone number, and email address.
+                <br />
+                - A statement that you consent to the jurisdiction of the courts
+                of England and Wales, and that you will accept service of
+                process from the person who provided the original notification
+                of the alleged infringement.
+                <br />
+                - Your electronic or physical signature.
+                <br />
+                <br />
+                Please send this information to our designated Copyright Agent
+                at:
+                <br />
+                <b>Email:</b> support@oasislab.com
+                <br />
+                <br />
+                <b>4. Repeat Infringers</b>
+                <br />
+                Embedeon will terminate user accounts that are determined to be
+                repeat infringers of intellectual property rights in appropriate
+                circumstances.
+                <br />
+                <br />
+                <b>5. Modifications to This Policy</b>
+                <br />
+                Embedeon may update this Policy from time to time. We will
+                notify you of any changes by posting the new Policy on our
+                website. You are advised to review this Policy periodically for
+                any changes.
+                <br />
+                <br />
+                <b>6. Contact Us</b>
+                <br />
+                If you have any questions about this Copyright and Intellectual
+                Property Policy, please contact us at support@oasislab.com.
+                <br />
+                <br />
               </Box>
             </Tabs.Content>
           </Tabs.Root>

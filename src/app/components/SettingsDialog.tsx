@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Separator, Input, VStack, Box } from "@chakra-ui/react";
+import { Button, Separator, Input, VStack, Box, HStack } from "@chakra-ui/react";
 import {
   DialogBody,
   DialogCloseTrigger,
@@ -16,6 +16,7 @@ import { toaster } from "@/components/ui/toaster";
 import axios from 'axios';
 import { useState } from 'react';
 import ConfirmationDialog from './AccountDeleteConfirmDialog';
+import TermsAndPrivacyDialog from './TermsAndPrivacyDialog';
 
 interface FormValues {
   currentPassword: string;
@@ -45,6 +46,7 @@ const SettingsDialog = ({
   });
 
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+  const [isTermsAndPrivacyOpen, setIsTermsAndPrivacyOpen] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
 
   const onSubmit = async (data: FormValues) => {
@@ -196,16 +198,22 @@ const SettingsDialog = ({
                   </Button>
                 </VStack>
               </Box>
-              <Button
-                backgroundColor={"red.600"}
-                color={"white"}
-                width={"200px"}
-                mt={2}
-                alignSelf={"center"}
-                onClick={() => setIsConfirmOpen(true)}
-              >
-                Delete Account
-              </Button>
+              <HStack justifyContent={"center"}>
+                <Button
+                  mt={2}
+                  onClick={() => setIsTermsAndPrivacyOpen(true)}
+                >
+                  View Legal Documents
+                </Button>
+                <Button
+                  backgroundColor={"red.600"}
+                  color={"white"}
+                  mt={2}
+                  onClick={() => setIsConfirmOpen(true)}
+                >
+                  Delete Account
+                </Button>
+              </HStack>
             </VStack>
           </DialogBody>
         </DialogContent>
@@ -214,6 +222,10 @@ const SettingsDialog = ({
         isOpen={isConfirmOpen}
         onClose={() => setIsConfirmOpen(false)}
         onConfirm={handleDeleteAccount}
+      />
+      <TermsAndPrivacyDialog
+        isOpen={isTermsAndPrivacyOpen}
+        onClose={() => setIsTermsAndPrivacyOpen(false)}
       />
     </>
   );
