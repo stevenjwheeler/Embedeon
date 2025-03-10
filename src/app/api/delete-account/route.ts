@@ -17,6 +17,7 @@ export async function DELETE(req: NextRequest) {
     const errorMessage = axios.isAxiosError(error) && error.response?.data?.error 
       ? error.response.data.error 
       : 'An unexpected error occurred';
-    return NextResponse.json({ error: errorMessage }, { status: error.response?.status || 500 });
+    const status = axios.isAxiosError(error) && error.response?.status ? error.response.status : 500;
+    return NextResponse.json({ error: errorMessage }, { status });
   }
 }

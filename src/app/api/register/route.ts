@@ -9,7 +9,10 @@ export async function POST(req: NextRequest) {
     
     return NextResponse.json(response.data, { status: response.status });
   } catch (error: unknown) {
-    const errorMessage = error.response?.data?.error || error.message;
-    return NextResponse.json({ error: errorMessage }, { status: error.response?.status || 500 });
+    const errorMessage = axios.isAxiosError(error) && error.response?.data?.error 
+      ? error.response.data.error 
+      : 'An unexpected error occurred';
+    const status = axios.isAxiosError(error) && error.response?.status ? error.response.status : 500;
+    return NextResponse.json({ error: errorMessage }, { status });
   }
 }
