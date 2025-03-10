@@ -17,16 +17,20 @@ import {
   CardHeader,
   Separator,
   Alert,
+  Link,
 } from "@chakra-ui/react";
 import { Toaster } from "@/components/ui/toaster";
 import { Tooltip } from "@/components/ui/tooltip";
 import { FiSettings, FiLogOut } from "react-icons/fi";
 import SettingsDialog from "./components/SettingsDialog";
+import TermsAndPrivacyDialog from "./components/TermsAndPrivacyDialog";
 
 const HomePage = () => {
   const [isRegistering, setIsRegistering] = useState<boolean>(false);
   const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
+  const [isTermsAndPrivacyOpen, setIsTermsAndPrivacyOpen] = useState<boolean>(false);
+
   interface Video {
     internalname: string;
     originalname: string;
@@ -139,9 +143,9 @@ const HomePage = () => {
           </Alert.Root>
         </Card.Root>
         <SettingsDialog
-            isOpen={isSettingsOpen}
-            onClose={() => setIsSettingsOpen(false)}
-          />
+          isOpen={isSettingsOpen}
+          onClose={() => setIsSettingsOpen(false)}
+        />
       </Flex>
     );
   }
@@ -178,7 +182,20 @@ const HomePage = () => {
             />
           </VStack>
         </CardBody>
+        <Card.Footer>
+          <Text fontSize="sm" color="gray.500">
+            By using Embedeon, you agree to our{" "}
+            <Link color="blue.500" onClick={() => setIsTermsAndPrivacyOpen(true)}>
+              Terms of Service and Privacy Policy
+            </Link>
+            .
+          </Text>
+        </Card.Footer>
       </Card.Root>
+      <TermsAndPrivacyDialog
+        isOpen={isTermsAndPrivacyOpen}
+        onClose={() => setIsTermsAndPrivacyOpen(false)}
+      />
     </Flex>
   );
 };
