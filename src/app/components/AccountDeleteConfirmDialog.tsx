@@ -59,7 +59,7 @@ const ConfirmationDialog = ({
               Warning! You are about to delete your ENTIRE account!<br />
               This includes all uploaded videos and generated embeds.<br /><br />
               Any data associated with your account will be permanently deleted, and all embeds will cease to function.<br /><br />
-              All uploaded content will be inaccessible if linked on Patreon.<br /><br />
+              All uploaded content will be inaccessible wherever linked.<br /><br />
               <b>Are you absolutely sure you want to proceed?</b>
             </Text>
           </VStack>

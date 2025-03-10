@@ -211,7 +211,7 @@ const VideoList = ({ videos, fetchVideos }: VideoListProps) => {
             <br />
             <br />
             The embed will stop functioning and the content will be unavailable
-            if linked on Patreon.
+            wherever linked.
             <br />
             <br />
             This action cannot be undone.
