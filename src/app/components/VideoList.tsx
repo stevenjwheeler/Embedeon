@@ -28,12 +28,7 @@ import {
 } from "@/components/ui/dialog";
 import { toaster } from "@/components/ui/toaster";
 import { BACKEND_URL } from "../api/config";
-
-interface Video {
-  originalname: string;
-  internalname: string;
-  uploaddatetime: string;
-}
+import { Video } from "@/types/Video";
 
 interface VideoListProps {
   videos: Video[];
@@ -68,9 +63,11 @@ const VideoList = ({ videos, fetchVideos }: VideoListProps) => {
         type: "success",
       });
       fetchVideos();
-    } catch (error: any) {
+    } catch (error: unknown) {
       const errorMessage =
-        error.response?.data?.error || "An unexpected error occurred";
+        axios.isAxiosError(error) && error.response?.data?.error
+          ? error.response.data.error
+          : "An unexpected error occurred";
       toaster.create({
         title: errorMessage,
         type: "error",

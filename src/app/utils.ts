@@ -1,10 +1,6 @@
 import axios from 'axios';
 import { toaster } from "@/components/ui/toaster";
-
-interface Video {
-    originalname: string;
-    internalname: string;
-}
+import { Video } from "@/types/Video";
 
 export const fetchVideos = async (token: string, setVideos: (videos: Video[]) => void) => {
   try {
