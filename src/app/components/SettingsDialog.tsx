@@ -24,13 +24,17 @@ interface FormValues {
   confirmNewPassword: string;
 }
 
+interface SettingsDialogProps {
+  isOpen: boolean;
+  onClose: () => void;
+  onOpenTerms: () => void;
+}
+
 const SettingsDialog = ({
   isOpen,
   onClose,
-}: {
-  isOpen: boolean;
-  onClose: () => void;
-}) => {
+  onOpenTerms,
+}: SettingsDialogProps) => {
   const {
     handleSubmit,
     register,
@@ -46,8 +50,8 @@ const SettingsDialog = ({
   });
 
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
-  const [isTermsAndPrivacyOpen, setIsTermsAndPrivacyOpen] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [isTermsAndPrivacyOpen, setIsTermsAndPrivacyOpen] = useState(false);
 
   const onSubmit = async (data: FormValues) => {
     if (data.newPassword !== data.confirmNewPassword) {
@@ -201,7 +205,7 @@ const SettingsDialog = ({
               <HStack justifyContent={"center"}>
                 <Button
                   mt={2}
-                  onClick={() => setIsTermsAndPrivacyOpen(true)}
+                  onClick={onOpenTerms}
                 >
                   View Legal Documents
                 </Button>
