@@ -24,6 +24,7 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { FiSettings, FiLogOut, FiFlag } from "react-icons/fi";
 import SettingsDialog from "./components/SettingsDialog";
 import TermsAndPrivacyDialog from "./components/TermsAndPrivacyDialog";
+import ReportEmbedDialog from "./components/ReportDialog";
 import { Video } from "@/types/Video";
 
 const HomePage = () => {
@@ -31,7 +32,7 @@ const HomePage = () => {
   const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
   const [isTermsAndPrivacyOpen, setIsTermsAndPrivacyOpen] = useState<boolean>(false);
-
+  const [isReportEmbedOpen, setIsReportEmbedOpen] = useState<boolean>(false);
   const [videos, setVideos] = useState<Video[]>([]);
 
   useEffect(() => {
@@ -69,14 +70,14 @@ const HomePage = () => {
                 </Text>
               </Heading>
               <HStack position="absolute" right="20px">
-              <Tooltip content="Report content hosted on Embedeon">
+                <Tooltip content="Report content hosted on Embedeon">
                   <Button
                     aria-label="Report content hosted on Embedeon"
                     size="sm"
                     width="40px"
                     height="40px"
                     backgroundColor={"orange.300"}
-                    onClick={() => (true)}
+                    onClick={() => setIsReportEmbedOpen(true)}
                   >
                     <FiFlag />
                   </Button>
@@ -154,6 +155,16 @@ const HomePage = () => {
         <SettingsDialog
           isOpen={isSettingsOpen}
           onClose={() => setIsSettingsOpen(false)}
+          onOpenTerms={() => setIsTermsAndPrivacyOpen(true)}
+        />
+        <ReportEmbedDialog
+          isOpen={isReportEmbedOpen}
+          onClose={() => setIsReportEmbedOpen(false)}
+          onOpenTerms={() => setIsTermsAndPrivacyOpen(true)}
+        />
+        <TermsAndPrivacyDialog
+          isOpen={isTermsAndPrivacyOpen}
+          onClose={() => setIsTermsAndPrivacyOpen(false)}
         />
       </Flex>
     );
@@ -163,30 +174,30 @@ const HomePage = () => {
     <Flex height="100vh" alignItems="center" justifyContent="center" padding={5} py={8}>
       <Toaster />
       <Card.Root maxW="lg" w="full" shadow="xl">
-      <CardHeader display="flex" justifyContent="space-between">
-            <HStack>
-              <Heading as="h1" size="xl">
-                Embedeon
-                <Text fontSize="xs" color="gray.500">
-                  A free service by OasisLab
-                </Text>
-              </Heading>
-              <HStack position="absolute" right="20px">
+        <CardHeader display="flex" justifyContent="space-between">
+          <HStack>
+            <Heading as="h1" size="xl">
+              Embedeon
+              <Text fontSize="xs" color="gray.500">
+                A free service by OasisLab
+              </Text>
+            </Heading>
+            <HStack position="absolute" right="20px">
               <Tooltip content="Report content hosted on Embedeon">
-                  <Button
-                    aria-label="Report content hosted on Embedeon"
-                    size="sm"
-                    width="40px"
-                    height="40px"
-                    backgroundColor={"orange.300"}
-                    onClick={() => (true)}
-                  >
-                    <FiFlag />
-                  </Button>
-                </Tooltip>
-              </HStack>
+                <Button
+                  aria-label="Report content hosted on Embedeon"
+                  size="sm"
+                  width="40px"
+                  height="40px"
+                  backgroundColor={"orange.300"}
+                  onClick={() => setIsReportEmbedOpen(true)}
+                >
+                  <FiFlag />
+                </Button>
+              </Tooltip>
             </HStack>
-          </CardHeader>
+          </HStack>
+        </CardHeader>
         <Separator mt={5} />
         <CardBody>
           <VStack gap={6} width="full">
@@ -220,6 +231,11 @@ const HomePage = () => {
       <TermsAndPrivacyDialog
         isOpen={isTermsAndPrivacyOpen}
         onClose={() => setIsTermsAndPrivacyOpen(false)}
+      />
+      <ReportEmbedDialog
+        isOpen={isReportEmbedOpen}
+        onClose={() => setIsReportEmbedOpen(false)}
+        onOpenTerms={() => setIsTermsAndPrivacyOpen(true)}
       />
     </Flex>
   );
