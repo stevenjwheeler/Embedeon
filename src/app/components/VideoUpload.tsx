@@ -64,9 +64,6 @@ const VideoUpload = ({ fetchVideos }: VideoUploadProps) => {
         type: 'success',
       });
       fetchVideos();
-      if (fileInputRef.current) {
-        fileInputRef.current.value = '';
-      }
     } catch (error: unknown) {
       const errorMessage = axios.isAxiosError(error) && error.response?.data?.error 
         ? error.response.data.error 
@@ -76,6 +73,9 @@ const VideoUpload = ({ fetchVideos }: VideoUploadProps) => {
         type: 'error',
       });
     } finally {
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
       setIsLoading(false);
       setProgress(0);
     }
