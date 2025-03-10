@@ -9,7 +9,7 @@ import {
   DialogTitle,
   DialogBackdrop,
 } from "@/components/ui/dialog";
-import { Tabs, Text, Box } from "@chakra-ui/react";
+import { Tabs, Text, Box, Separator } from "@chakra-ui/react";
 
 const TermsAndPrivacyDialog = ({
   isOpen,
@@ -26,6 +26,7 @@ const TermsAndPrivacyDialog = ({
         <DialogHeader>
           <DialogTitle>Legal Documentation</DialogTitle>
         </DialogHeader>
+        <Separator />
         <DialogBody>
           <Tabs.Root defaultValue="TOS">
             <Tabs.List>
