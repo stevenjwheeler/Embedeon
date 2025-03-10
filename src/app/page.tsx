@@ -21,9 +21,10 @@ import {
 } from "@chakra-ui/react";
 import { Toaster } from "@/components/ui/toaster";
 import { Tooltip } from "@/components/ui/tooltip";
-import { FiSettings, FiLogOut } from "react-icons/fi";
+import { FiSettings, FiLogOut, FiFlag } from "react-icons/fi";
 import SettingsDialog from "./components/SettingsDialog";
 import TermsAndPrivacyDialog from "./components/TermsAndPrivacyDialog";
+import { Video } from "@/types/Video";
 
 const HomePage = () => {
   const [isRegistering, setIsRegistering] = useState<boolean>(false);
@@ -31,10 +32,6 @@ const HomePage = () => {
   const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
   const [isTermsAndPrivacyOpen, setIsTermsAndPrivacyOpen] = useState<boolean>(false);
 
-  interface Video {
-    internalname: string;
-    originalname: string;
-  }
   const [videos, setVideos] = useState<Video[]>([]);
 
   useEffect(() => {
@@ -72,6 +69,18 @@ const HomePage = () => {
                 </Text>
               </Heading>
               <HStack position="absolute" right="20px">
+              <Tooltip content="Report content hosted on Embedeon">
+                  <Button
+                    aria-label="Report content hosted on Embedeon"
+                    size="sm"
+                    width="40px"
+                    height="40px"
+                    backgroundColor={"orange.300"}
+                    onClick={() => (true)}
+                  >
+                    <FiFlag />
+                  </Button>
+                </Tooltip>
                 <Tooltip content="Settings">
                   <Button
                     aria-label="Settings"
@@ -151,17 +160,33 @@ const HomePage = () => {
   }
 
   return (
-    <Flex height="100vh" alignItems="center" justifyContent="center" py={8}>
+    <Flex height="100vh" alignItems="center" justifyContent="center" padding={5} py={8}>
       <Toaster />
       <Card.Root maxW="lg" w="full" shadow="xl">
-        <CardHeader>
-          <Heading as="h1" size="xl">
-            Embedeon
-            <Text fontSize="xs" color="gray.500">
-              A free service by OasisLab
-            </Text>
-          </Heading>
-        </CardHeader>
+      <CardHeader display="flex" justifyContent="space-between">
+            <HStack>
+              <Heading as="h1" size="xl">
+                Embedeon
+                <Text fontSize="xs" color="gray.500">
+                  A free service by OasisLab
+                </Text>
+              </Heading>
+              <HStack position="absolute" right="20px">
+              <Tooltip content="Report content hosted on Embedeon">
+                  <Button
+                    aria-label="Report content hosted on Embedeon"
+                    size="sm"
+                    width="40px"
+                    height="40px"
+                    backgroundColor={"orange.300"}
+                    onClick={() => (true)}
+                  >
+                    <FiFlag />
+                  </Button>
+                </Tooltip>
+              </HStack>
+            </HStack>
+          </CardHeader>
         <Separator mt={5} />
         <CardBody>
           <VStack gap={6} width="full">
