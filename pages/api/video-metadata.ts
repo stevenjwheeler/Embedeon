@@ -17,11 +17,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
       // Create a basic metadata response
       const metadata = {
-        url: publicUrl,
-        contentType: "video/mp4", // You might want to determine this dynamically
-        fileName: videoid,
-        path: objectPath,
-        bucket: "videos"
+        id: videoid,
+        name: videoid,
+        type: 'video',
+        public_url: publicUrl,
+        bucket: 'videos',
       };
 
       // Patreon might be expecting specific headers, so let's add them
