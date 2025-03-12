@@ -1,6 +1,9 @@
 import { toaster } from "@/components/ui/toaster";
-import { Video } from "@/utils/types";
+import { Video } from "@/app/utils/types";
 import { supabase } from './supabase';
+
+const NEXT_PUBLIC_SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
+import * as tus from 'tus-js-client';
 
 /**
  * Fetches the current user's videos from Supabase
@@ -47,7 +50,7 @@ export const fetchVideos = async (setVideos: (videos: Video[]) => void) => {
 };
 
 /**
- * Uploads a video file to Supabase storage and records its metadata
+ * Uploads a video file to Supabase storage using tus protocol for reliable uploads with progress tracking
  * @param file The video file to upload
  * @param onSuccess Optional callback to execute on successful upload
  * @param onProgress Optional progress callback function for tracking upload status
@@ -78,8 +81,9 @@ export const uploadVideo = async (
   try {
     // Get authenticated user
     const { data: { user }, error: userError } = await supabase.auth.getUser();
+    const { data: { session }, error: sessionError } = await supabase.auth.getSession();
     
-    if (userError || !user) {
+    if (userError || sessionError || !user || !session) {
       throw new Error('Authentication required. Please log in again.');
     }
     
@@ -91,34 +95,64 @@ export const uploadVideo = async (
     // Initialize progress to 0
     if (onProgress) onProgress(0);
     
-    // 1. Upload file to storage
-    const { error: uploadError } = await supabase.storage
-      .from('videos')
-      .upload(filePath, file, {
-        cacheControl: '3600',
-        upsert: false,
-        // Fix the progress tracking
-        onUploadProgress({ loaded, total }) {
-          if (total && onProgress) {
-            const percent = Math.round((loaded / total) * 100);
-            onProgress(percent);
+    // Create a promise that resolves when the upload is complete
+    const uploadPromise = new Promise<string>((resolve, reject) => {
+      // Create a new tus upload
+      const upload = new tus.Upload(file, {
+        endpoint: `${NEXT_PUBLIC_SUPABASE_URL}/storage/v1/upload/resumable`,
+        retryDelays: [0, 3000, 5000, 10000, 20000],
+        headers: {
+          authorization: `Bearer ${session.access_token}`,
+          'x-upsert': 'true',
+        },
+        uploadDataDuringCreation: true,
+        removeFingerprintOnSuccess: true,
+        metadata: {
+          bucketName: 'videos',
+          objectName: filePath,
+          contentType: file.type,
+          cacheControl: '3600',
+        },
+        chunkSize: 6 * 1024 * 1024, // Must be set to 6MB as per Supabase docs
+        
+        // Handle errors
+        onError: function(error) {
+          console.error('Upload failed:', error);
+          reject(error);
+        },
+        
+        // Track progress
+        onProgress: function(bytesUploaded, bytesTotal) {
+          if (onProgress && bytesTotal > 0) {
+            const percentage = Math.round((bytesUploaded / bytesTotal) * 100);
+            onProgress(percentage);
           }
-        }
+        },
+        
+        // Handle success
+        onSuccess: function() {
+          // Construct the URL for the uploaded file
+          const fileUrl = `${NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/videos/${filePath}`;
+          resolve(fileUrl);
+        },
       });
-      
-    if (uploadError) {
-      throw new Error(`Failed to upload file: ${uploadError.message}`);
-    }
+
+      // Start the upload
+      upload.findPreviousUploads().then(function(previousUploads) {
+        // If there are previous uploads, resume the first one
+        if (previousUploads.length) {
+          upload.resumeFromPreviousUpload(previousUploads[0]);
+        }
+        
+        // Start the upload
+        upload.start();
+      });
+    });
     
-    // Set progress to 100% when upload is complete
-    if (onProgress) onProgress(100);
+    // Wait for the upload to complete and get the file URL
+    const fileUrl = await uploadPromise;
     
-    // 2. Get the public URL
-    const fileUrl = supabase.storage
-      .from('videos')
-      .getPublicUrl(filePath).data.publicUrl;
-    
-    // 3. Insert metadata into database
+    // Insert metadata into database
     const { error: insertError } = await supabase
       .from('uploads')
       .insert({
@@ -126,13 +160,21 @@ export const uploadVideo = async (
         original_name: originalName,
         generated_name: randomName,
         file_url: fileUrl,
+        upload_date: new Date().toISOString()
       });
       
     if (insertError) {
-      // If database insert fails, clean up the uploaded file
-      await supabase.storage.from('videos').remove([filePath]);
+      // If database insert fails, we should clean up the uploaded file
+      // But tus doesn't provide a direct delete method, so we'll use the Supabase client
+      await supabase.storage
+        .from('videos')
+        .remove([filePath]);
+        
       throw new Error(`Failed to record file metadata: ${insertError.message}`);
     }
+
+    // Set progress to 100% to be sure it's complete
+    if (onProgress) onProgress(100);
 
     toaster.create({
       title: 'Video uploaded successfully.',
@@ -140,8 +182,10 @@ export const uploadVideo = async (
     });
     
     if (onSuccess) onSuccess();
+    if (onProgress) onProgress(0);
     return true;
   } catch (error: unknown) {
+    console.error('Upload error:', error);
     const errorMessage = error instanceof Error ? error.message : 'An unexpected error occurred';
     toaster.create({
       title: errorMessage,
