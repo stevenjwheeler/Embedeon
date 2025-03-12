@@ -64,10 +64,10 @@ const CopyOptionsDialog = ({
         <Separator />
         <DialogBody>
           <VStack gap={6} align="stretch">
-            <Box>
-              <Text fontWeight="bold" mb={2} mt={4}>Direct Video Link</Text>
+          <Box>
+              <Text fontWeight="bold" mb={2} mt={4}>Patreon-friendly link</Text>
               <Text fontSize="sm" color="gray.500" mb={3}>
-                A direct link to the video. Use this for Patreon embedding.
+                Use this link for Patreon embedding.
               </Text>
               <Flex>
                 <Input
@@ -79,10 +79,36 @@ const CopyOptionsDialog = ({
                   onClick={() => {
                     directLinkClipboard.copy();
                     toaster.create({
+                      title: "Patreon-friendly link copied to clipboard",
+                    });
+                  }}
+                  disabled={!fullURL}
+                >
+                  {directLinkClipboard.copied ? "Copied" : "Copy"}
+                </Button>
+              </Flex>
+            </Box>
+
+            <Separator />
+
+            <Box>
+              <Text fontWeight="bold" mb={2}>Direct video link</Text>
+              <Text fontSize="sm" color="gray.500" mb={3}>
+                A direct link to the video.
+              </Text>
+              <Flex>
+                <Input
+                  value={videoUrl}
+                  readOnly
+                  mr={2}
+                />
+                <Button
+                  onClick={() => {
+                    directLinkClipboard.copy();
+                    toaster.create({
                       title: "Direct link copied to clipboard",
                     });
                   }}
-                  disabled={!fullURL} // Disable until URL is generated
                 >
                   {directLinkClipboard.copied ? "Copied" : "Copy"}
                 </Button>
@@ -92,7 +118,7 @@ const CopyOptionsDialog = ({
             <Separator />
             
             <Box>
-              <Text fontWeight="bold" mb={2}>Embed Code</Text>
+              <Text fontWeight="bold" mb={2}>Embed code</Text>
               <Text fontSize="sm" color="gray.500" mb={3}>
                 A pregenerated HTML code snippet to embed the video.
               </Text>
