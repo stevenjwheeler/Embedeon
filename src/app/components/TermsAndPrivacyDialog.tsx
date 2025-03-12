@@ -207,7 +207,7 @@ const TermsAndPrivacyDialog = ({
                   <br />
                   We may collect the following types of information:
                   <br />- <b>Personal Information:</b> When you register for an
-                  account, we collect your username, email address, and
+                  account, we collect your email address and
                   password.
                   <br />- <b>Uploaded Content:</b> We collect and store the
                   videos you upload to our service.

@@ -4,7 +4,8 @@ import { ChangeEvent, useRef, useState } from 'react';
 import { 
   Input, 
   VStack, 
-  Progress
+  Progress,
+  Text
 } from '@chakra-ui/react';
 import { uploadVideo } from '../utils';
 
@@ -63,6 +64,9 @@ const VideoUpload = ({ fetchVideos }: VideoUploadProps) => {
           <Progress.ValueText> {progress}%</Progress.ValueText>
         </Progress.Root>
       )}
+      <Text color="gray.500" fontSize="sm">
+        Current file size limit is: 50MB. We are working on increasing this limit.
+      </Text>
     </VStack>
   );
 };
