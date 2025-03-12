@@ -1,11 +1,11 @@
 "use client";
 
-import axios from "axios";
-import { VStack, Input, Button, Text, Box } from "@chakra-ui/react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { VStack, Input, Button, Text, Box } from "@chakra-ui/react";
 import { Field } from "@/components/ui/field";
 import { toaster } from "@/components/ui/toaster";
-import { useState } from "react";
+import { registerUser, loginUser } from "../utils";
 
 interface AuthFormProps {
   isRegistering: boolean;
@@ -15,7 +15,6 @@ interface AuthFormProps {
 }
 
 interface FormValues {
-  username: string;
   email: string;
   password: string;
   confirmPassword?: string;
@@ -35,7 +34,6 @@ const AuthForm = ({
     reset,
   } = useForm<FormValues>({
     defaultValues: {
-      username: "",
       email: "",
       password: "",
       confirmPassword: "",
@@ -56,65 +54,33 @@ const AuthForm = ({
     setIsProcessing(true);
 
     try {
+      const onAuthSuccess = () => {
+        setIsLoggedIn(true);
+        fetchVideos();
+      };
+      
+      let success = false;
+      
       if (isRegistering) {
-        // Register new user
-        const registerResponse = await axios.post("/api/register", {
-          username: data.username,
-          email: data.email,
-          password: data.password,
-        });
-        toaster.create({
-          title: registerResponse.data.message,
-          type: "success",
-        });
-
-        // Automatically log in the user after successful registration
-        const loginResponse = await axios.post("/api/login", {
-          username: data.username,
-          password: data.password,
-        });
-
-        if (loginResponse.data.token) {
-          // Store the token in local storage
-          localStorage.setItem("token", loginResponse.data.token);
-          // Set logged in state
-          setIsLoggedIn(true);
-          fetchVideos();
-        } else {
-          toaster.create({
-            title: "An unexpected error occurred",
-            type: "error",
-          });
+        success = await registerUser(
+          data.email, 
+          data.password, 
+          onAuthSuccess
+        );
+        
+        if (success) {
+          reset();
         }
-
-        reset();
       } else {
-        // Log in existing user
-        const loginResponse = await axios.post("/api/login", {
-          username: data.username,
-          password: data.password,
-        });
-
-        if (loginResponse.data.token) {
-          // Store the token in local storage
-          localStorage.setItem("token", loginResponse.data.token);
-          // Set logged in state
-          setIsLoggedIn(true);
-          fetchVideos();
-        } else {
-          toaster.create({
-            title: "An unexpected error occurred",
-            type: "error",
-          });
-        }
+        success = await loginUser(
+          data.email, 
+          data.password, 
+          onAuthSuccess
+        );
       }
-    } catch (error: unknown) {
-      // Extract the error message from the response
-      const errorMessage = axios.isAxiosError(error) && error.response?.data?.error 
-        ? error.response.data.error 
-        : 'An unexpected error occurred';
+    } catch {
       toaster.create({
-        title: errorMessage,
+        title: "An unexpected error occurred",
         type: "error",
       });
     } finally {
@@ -132,38 +98,20 @@ const AuthForm = ({
       boxShadow="inner"
     >
       <VStack gap={4} width="full">
-        {isRegistering && (
-          <>
-            <Field
-              label="Email"
-              invalid={!!errors.email}
-              errorText={errors.email?.message}
-            >
-              <Input
-                id="email"
-                placeholder="Your email"
-                {...register("email", {
-                  required: isRegistering ? "Email is required" : false,
-                  pattern: {
-                    value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-                    message: "Please enter a valid email address",
-                  },
-                })}
-              />
-            </Field>
-          </>
-        )}
-
         <Field
-          label="Username"
-          invalid={!!errors.username}
-          errorText={errors.username?.message}
+          label="Email"
+          invalid={!!errors.email}
+          errorText={errors.email?.message}
         >
           <Input
-            id="username"
-            placeholder="Your username"
-            {...register("username", {
-              required: "Username is required",
+            id="email"
+            placeholder="Your email"
+            {...register("email", {
+              required: "Email is required",
+              pattern: {
+                value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                message: "Please enter a valid email address",
+              },
             })}
           />
         </Field>
@@ -188,24 +136,22 @@ const AuthForm = ({
         </Field>
 
         {isRegistering && (
-          <>
-            <Field
-              label="Confirm Password"
-              invalid={!!errors.confirmPassword}
-              errorText={errors.confirmPassword?.message}
-            >
-              <Input
-                id="confirmPassword"
-                placeholder="Confirm your password"
-                type="password"
-                {...register("confirmPassword", {
-                  required: "Please confirm your password",
-                  validate: (value) =>
-                    value === watch("password") || "Passwords do not match",
-                })}
-              />
-            </Field>
-          </>
+          <Field
+            label="Confirm Password"
+            invalid={!!errors.confirmPassword}
+            errorText={errors.confirmPassword?.message}
+          >
+            <Input
+              id="confirmPassword"
+              placeholder="Confirm your password"
+              type="password"
+              {...register("confirmPassword", {
+                required: "Please confirm your password",
+                validate: (value) =>
+                  value === watch("password") || "Passwords do not match",
+              })}
+            />
+          </Field>
         )}
 
         <Button

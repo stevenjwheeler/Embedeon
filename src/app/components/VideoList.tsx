@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useRef } from "react";
-import axios from "axios";
 import {
   Box,
   VStack,
@@ -27,8 +26,8 @@ import {
   DialogBackdrop,
 } from "@/components/ui/dialog";
 import { toaster } from "@/components/ui/toaster";
-import { BACKEND_URL } from "../api/config";
-import { Video } from "@/types/Video";
+import { Video } from "@/utils/types";
+import { deleteVideo } from "../utils";
 
 interface VideoListProps {
   videos: Video[];
@@ -42,41 +41,18 @@ const VideoList = ({ videos, fetchVideos }: VideoListProps) => {
   const cancelRef = useRef<HTMLButtonElement>(null);
 
   const handleDeleteVideo = async (videoId: string) => {
-    try {
-      const token = localStorage.getItem("token");
-      const response = await axios.delete(`/api/videos/${videoId}`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      if (response.status !== 200) {
-        toaster.create({
-          title: `Failed to delete video. Status: ${response.status}`,
-          type: "error",
-        });
-        return;
-      }
-
-      toaster.create({
-        title: "Video deleted successfully.",
-        type: "success",
-      });
-      fetchVideos();
-    } catch (error: unknown) {
-      const errorMessage =
-        axios.isAxiosError(error) && error.response?.data?.error
-          ? error.response.data.error
-          : "An unexpected error occurred";
-      toaster.create({
-        title: errorMessage,
-        type: "error",
-      });
-    } finally {
-      setIsDeleting(false);
-      setIsOpen(false);
+    if (!selectedVideo) return;
+    
+    setIsDeleting(true);
+    
+    const success = await deleteVideo(videoId, fetchVideos);
+    
+    if (success) {
       setSelectedVideo(null);
     }
+    
+    setIsDeleting(false);
+    setIsOpen(false);
   };
 
   const onDeleteClick = (video: Video) => {
@@ -150,7 +126,7 @@ const VideoList = ({ videos, fetchVideos }: VideoListProps) => {
                     size="sm"
                     onClick={() => {
                       navigator.clipboard.writeText(
-                        `<iframe src="${BACKEND_URL}/videos/${video.internalname}" frameborder="0" allowfullscreen></iframe>`
+                        `<iframe src="${video.url}" frameborder="0" allowfullscreen></iframe>`
                       );
                       toaster.create({
                         title: "Embed code copied to clipboard.",
@@ -223,7 +199,7 @@ const VideoList = ({ videos, fetchVideos }: VideoListProps) => {
             <Button
               backgroundColor={"red.600"}
               color={"white"}
-              onClick={() => { setIsDeleting(true); handleDeleteVideo(selectedVideo!.internalname); }}
+              onClick={() => handleDeleteVideo(selectedVideo!.internalname)}
               ml={3}
               loading={isDeleting}
               loadingText="Deleting..."

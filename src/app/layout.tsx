@@ -1,12 +1,26 @@
+import { Analytics } from '@vercel/analytics/react';
+import { SpeedInsights } from '@vercel/speed-insights/next';
+import { Metadata } from 'next';
 import { Provider } from "@/components/ui/provider"
 
-export default function RootLayout(props: { children: React.ReactNode }) {
-  const { children } = props
+export const metadata: Metadata = {
+  title: 'Embedeon',
+};
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
-    <html suppressHydrationWarning>
+    <html lang="en">
       <body>
-        <Provider>{children}</Provider>
+        <Provider>
+          {children}
+          <Analytics />
+          <SpeedInsights />
+        </Provider>
       </body>
     </html>
-  )
+  );
 }

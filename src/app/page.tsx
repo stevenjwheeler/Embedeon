@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { fetchVideos, handleLogout } from "./utils";
+import { fetchVideos, handleLogout, getAuthenticatedUser } from "./utils";
 import AuthForm from "./components/AuthForm";
 import VideoUpload from "./components/VideoUpload";
 import VideoList from "./components/VideoList";
@@ -25,7 +25,7 @@ import { FiSettings, FiLogOut, FiFlag } from "react-icons/fi";
 import SettingsDialog from "./components/SettingsDialog";
 import TermsAndPrivacyDialog from "./components/TermsAndPrivacyDialog";
 import ReportEmbedDialog from "./components/ReportDialog";
-import { Video } from "@/types/Video";
+import { Video } from "@/utils/types";
 
 const HomePage = () => {
   const [isRegistering, setIsRegistering] = useState<boolean>(false);
@@ -37,17 +37,19 @@ const HomePage = () => {
 
   useEffect(() => {
     // Check if the user is already logged in
-    const token = localStorage.getItem("token");
-    if (token) {
-      setIsLoggedIn(true);
-      if (token) {
-        fetchVideos(token, setVideos);
+    const checkAuth = async () => {
+      const user = await getAuthenticatedUser();
+      if (user) {
+        setIsLoggedIn(true);
+        fetchVideos(setVideos);
       }
-    }
+    };
+    
+    checkAuth();
   }, []);
 
   const logout = () => {
-    handleLogout();
+    handleLogout(setIsLoggedIn);
   };
 
   if (isLoggedIn) {
@@ -114,26 +116,11 @@ const HomePage = () => {
               <Text fontSize="lg" alignSelf="flex-start">
                 Upload a new video to generate an embed:
               </Text>
-              <VideoUpload
-                fetchVideos={() => {
-                  const token = localStorage.getItem("token");
-                  if (token) {
-                    fetchVideos(token, setVideos);
-                  }
-                }}
-              />
+              <VideoUpload fetchVideos={() => fetchVideos(setVideos)} />
               <Text fontSize="lg" alignSelf="flex-start">
                 Your uploaded videos and embeds:
               </Text>
-              <VideoList
-                videos={videos}
-                fetchVideos={() => {
-                  const token = localStorage.getItem("token");
-                  if (token) {
-                    fetchVideos(token, setVideos);
-                  }
-                }}
-              />
+              <VideoList videos={videos} fetchVideos={() => fetchVideos(setVideos)} />
             </VStack>
           </CardBody>
           <Alert.Root
@@ -156,6 +143,7 @@ const HomePage = () => {
           isOpen={isSettingsOpen}
           onClose={() => setIsSettingsOpen(false)}
           onOpenTerms={() => setIsTermsAndPrivacyOpen(true)}
+          setIsLoggedIn={setIsLoggedIn}
         />
         <ReportEmbedDialog
           isOpen={isReportEmbedOpen}
@@ -209,12 +197,7 @@ const HomePage = () => {
               isRegistering={isRegistering}
               onToggle={() => setIsRegistering(!isRegistering)}
               setIsLoggedIn={setIsLoggedIn}
-              fetchVideos={() => {
-                const token = localStorage.getItem("token");
-                if (token) {
-                  fetchVideos(token, setVideos);
-                }
-              }}
+              fetchVideos={() => fetchVideos(setVideos)}
             />
           </VStack>
         </CardBody>

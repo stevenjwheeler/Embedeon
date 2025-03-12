@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import axios from "axios";
 import {
   DialogBody,
   DialogCloseTrigger,
@@ -25,6 +24,7 @@ import {
 import { useForm } from "react-hook-form";
 import { toaster } from "@/components/ui/toaster";
 import { Field } from "@/components/ui/field";
+import { submitReport } from "@/app/utils/report";
 
 interface ReportEmbedDialogProps {
   isOpen: boolean;
@@ -62,20 +62,14 @@ const ReportEmbedDialog = ({
     setIsProcessing(true);
 
     try {
-      await axios.post("/api/report-embed", data);
+      const success = await submitReport(data);
 
-      toaster.create({
-        title: "Report submitted successfully.",
-        type: "success",
-      });
-
-      reset();
-      onClose();
+      if (success) {
+        reset();
+        onClose();
+      }
     } catch (error: unknown) {
-      const errorMessage =
-        axios.isAxiosError(error) && error.response?.data?.error
-          ? error.response.data.error
-          : "An unexpected error occurred";
+      const errorMessage = error instanceof Error ? error.message : 'An unexpected error occurred';
       toaster.create({
         title: errorMessage,
         type: "error",

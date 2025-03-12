@@ -1,19 +1,19 @@
 "use client";
 
+import { changeUserPassword, deleteUserAccount } from "../utils";
 import { Button, Separator, Input, VStack, Box, HStack } from "@chakra-ui/react";
 import {
   DialogBody,
   DialogCloseTrigger,
   DialogContent,
   DialogHeader,
-  DialogRoot,
   DialogTitle,
+  DialogRoot,
   DialogBackdrop,
 } from "@/components/ui/dialog";
 import { useForm } from "react-hook-form";
 import { Field } from "@/components/ui/field";
 import { toaster } from "@/components/ui/toaster";
-import axios from 'axios';
 import { useState } from 'react';
 import ConfirmationDialog from './AccountDeleteConfirmDialog';
 import TermsAndPrivacyDialog from './TermsAndPrivacyDialog';
@@ -28,12 +28,14 @@ interface SettingsDialogProps {
   isOpen: boolean;
   onClose: () => void;
   onOpenTerms: () => void;
+  setIsLoggedIn: (isLoggedIn: boolean) => void;
 }
 
 const SettingsDialog = ({
   isOpen,
   onClose,
   onOpenTerms,
+  setIsLoggedIn,
 }: SettingsDialogProps) => {
   const {
     handleSubmit,
@@ -62,60 +64,25 @@ const SettingsDialog = ({
       return;
     }
 
-    try {
-      const token = localStorage.getItem("token");
-      const response = await axios.post('/api/change-password', data, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+    setIsProcessing(true);
 
-      toaster.create({
-        title: response.data.message || "Password changed successfully",
-        type: "success",
-      });
-      setIsProcessing(false);
-      reset();
-      onClose();
-    } catch (error: unknown) {
-      const errorMessage = axios.isAxiosError(error) && error.response?.data?.error 
-        ? error.response.data.error 
-        : 'An unexpected error occurred';
-      toaster.create({
-        title: errorMessage,
-        type: "error",
-      });
-    }
+    await changeUserPassword(
+      data.currentPassword, 
+      data.newPassword, 
+      () => {
+        reset();
+        onClose();
+      }
+    );
+    
     setIsProcessing(false);
-    reset();
   };
 
   const handleDeleteAccount = async () => {
-    try {
-      const token = localStorage.getItem("token");
-      const response = await axios.delete('/api/delete-account', {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      toaster.create({
-        title: response.data.message || "Account deleted successfully",
-        type: "success",
-      });
-
-      // delete token from local storage and refresh the page
-      localStorage.removeItem("token");
+    const success = await deleteUserAccount(setIsLoggedIn);
+    
+    if (success) {
       onClose();
-      window.location.reload();
-    } catch (error: unknown) {
-      const errorMessage = axios.isAxiosError(error) && error.response?.data?.error 
-        ? error.response.data.error 
-        : 'An unexpected error occurred';
-      toaster.create({
-        title: errorMessage,
-        type: "error",
-      });
     }
   };
 
