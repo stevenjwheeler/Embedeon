@@ -134,7 +134,7 @@ const VideoList = ({ videos, fetchVideos }: VideoListProps) => {
                   <Button
                     colorScheme="blue"
                     size="sm"
-                    onClick={() => onCopyClick(video)} // Update to use new handler
+                    onClick={() => onCopyClick(video)}
                   >
                     Copy embed
                   </Button>
@@ -216,13 +216,12 @@ const VideoList = ({ videos, fetchVideos }: VideoListProps) => {
       {/* Copy options dialog */}
       {videoCopyOptions && (
         <CopyOptionsDialog 
-          isOpen={isCopyDialogOpen}
-          onClose={() => {
-            setIsCopyDialogOpen(false);
-            setVideoCopyOptions(null);
-          }}
-          videoUrl={videoCopyOptions.url}
-        />
+        isOpen={isCopyDialogOpen} 
+        onClose={() => setIsCopyDialogOpen(false)} 
+        videoUrl={videoCopyOptions.url}
+        userId={videoCopyOptions.userid}
+        videoId={videoCopyOptions.internalname}
+      />
       )}
     </VStack>
   );
