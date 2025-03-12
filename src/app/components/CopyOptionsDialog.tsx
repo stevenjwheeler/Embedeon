@@ -1,14 +1,4 @@
 "use client";
-
-import {
-  DialogBody,
-  DialogCloseTrigger,
-  DialogContent,
-  DialogHeader,
-  DialogRoot,
-  DialogTitle,
-  DialogBackdrop,
-} from "@/components/ui/dialog";
 import {
   VStack,
   Button,
@@ -20,23 +10,47 @@ import {
   useClipboard,
 } from "@chakra-ui/react";
 import { toaster } from "@/components/ui/toaster";
+import {
+  DialogBody,
+  DialogCloseTrigger,
+  DialogContent,
+  DialogHeader,
+  DialogRoot,
+  DialogTitle,
+  DialogBackdrop,
+} from "@/components/ui/dialog";
+import { useEffect, useState } from "react";
 
 interface CopyOptionsDialogProps {
   isOpen: boolean;
   onClose: () => void;
   videoUrl: string;
+  userId: string;
+  videoId: string;
 }
 
 const CopyOptionsDialog = ({
   isOpen,
   onClose,
   videoUrl,
+  userId,
+  videoId,
 }: CopyOptionsDialogProps) => {
+  const [fullURL, setFullURL] = useState<string>("");
+
+  useEffect(() => {
+    // Get the origin (protocol + hostname + port)
+    const origin = window.location.origin;
+    
+    // Generate the full metadata API URL
+    setFullURL(`${origin}/api/video-metadata?userid=${userId}&videoid=${videoId}`);
+  }, [userId, videoId]);
+  
   // Generate embed code
   const embedCode = `<iframe src="${videoUrl}" frameborder="0" allowfullscreen></iframe>`;
   
   // Set up clipboard functionality for both options
-  const directLinkClipboard = useClipboard({ value: videoUrl });
+  const directLinkClipboard = useClipboard({ value: fullURL });
   const embedCodeClipboard = useClipboard({ value: embedCode });
 
   return (
@@ -53,12 +67,12 @@ const CopyOptionsDialog = ({
             <Box>
               <Text fontWeight="bold" mb={2} mt={4}>Direct Video Link</Text>
               <Text fontSize="sm" color="gray.500" mb={3}>
-                A direct link to the video.
+                A direct link to the video. Use this for Patreon embedding.
               </Text>
               <Flex>
-                <Input 
-                  value={videoUrl} 
-                  readOnly 
+                <Input
+                  value={fullURL}
+                  readOnly
                   mr={2}
                 />
                 <Button
@@ -68,6 +82,7 @@ const CopyOptionsDialog = ({
                       title: "Direct link copied to clipboard",
                     });
                   }}
+                  disabled={!fullURL} // Disable until URL is generated
                 >
                   {directLinkClipboard.copied ? "Copied" : "Copy"}
                 </Button>
@@ -82,9 +97,9 @@ const CopyOptionsDialog = ({
                 A pregenerated HTML code snippet to embed the video.
               </Text>
               <Flex>
-                <Input 
-                  value={embedCode} 
-                  readOnly 
+                <Input
+                  value={embedCode}
+                  readOnly
                   mr={2}
                 />
                 <Button

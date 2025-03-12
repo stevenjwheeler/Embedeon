@@ -34,6 +34,7 @@ export const fetchVideos = async (setVideos: (videos: Video[]) => void) => {
       originalname: item.original_name,
       internalname: item.generated_name,
       uploaddatetime: item.upload_date,
+      userid: item.user_id,
       url: item.file_url
     }));
 
