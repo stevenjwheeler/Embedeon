@@ -26,8 +26,7 @@ export const fetchVideos = async (setVideos: (videos: Video[]) => void) => {
       .order('upload_date', { ascending: false });
     
     if (error) {
-      console.error('Error fetching videos:', error);
-      throw new Error(`Failed to fetch videos: ${error.message}`);
+      throw new Error(`Failed to fetch videos.`);
     }
     
     // Map the data to your Video type
@@ -54,18 +53,21 @@ export const fetchVideos = async (setVideos: (videos: Video[]) => void) => {
  * @param file The video file to upload
  * @param onSuccess Optional callback to execute on successful upload
  * @param onProgress Optional progress callback function for tracking upload status
+ * @param onError Optional callback to execute on error
  * @returns Boolean indicating success or failure
  */
 export const uploadVideo = async (
   file: File, 
   onSuccess?: () => void,
-  onProgress?: (progress: number) => void
+  onProgress?: (progress: number) => void,
+  onError?: () => void
 ) => {
   if (!file) {
     toaster.create({
       title: 'Please select a video file to upload.',
       type: 'error',
     });
+    if (onError) onError();
     return false;
   }
 
@@ -75,6 +77,7 @@ export const uploadVideo = async (
       title: 'Invalid file type. Please select a video file.',
       type: 'error',
     });
+    if (onError) onError();
     return false;
   }
 
@@ -115,10 +118,30 @@ export const uploadVideo = async (
         },
         chunkSize: 6 * 1024 * 1024, // Must be set to 6MB as per Supabase docs
         
-        // Handle errors
+        // Improved error handler
         onError: function(error) {
-          console.error('Upload failed:', error);
-          reject(error);
+          console.error('Upload failed.');          
+          // Extract just the response text for cleaner error messages
+          if ((error as tus.DetailedError).originalResponse) {
+            // For tus errors with response details
+            const responseText = (error as tus.DetailedError).originalResponse?.getBody?.();
+            if (responseText) {
+              reject(new Error(responseText));
+            } else if (error.message && error.message.includes('response text:')) {
+              // Extract response text from the error message
+              const match = error.message.match(/response text:\s*([^,]+)/);
+              if (match && match[1]) {
+                reject(new Error(match[1].trim()));
+              } else {
+                reject(error);
+              }
+            } else {
+              reject(error);
+            }
+          } else {
+            // For other types of errors
+            reject(error);
+          }
         },
         
         // Track progress
@@ -185,12 +208,18 @@ export const uploadVideo = async (
     if (onProgress) onProgress(0);
     return true;
   } catch (error: unknown) {
-    console.error('Upload error:', error);
     const errorMessage = error instanceof Error ? error.message : 'An unexpected error occurred';
     toaster.create({
       title: errorMessage,
       type: 'error',
     });
+    
+    // Call the error callback to reset the form
+    if (onError) onError();
+    
+    // Reset progress
+    if (onProgress) onProgress(0);
+    
     return false;
   }
 };

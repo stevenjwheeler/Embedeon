@@ -17,6 +17,10 @@ const VideoUpload = ({ fetchVideos }: VideoUploadProps) => {
   const [progress, setProgress] = useState(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const resetForm = () => {
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  };
+
   const handleFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -27,9 +31,13 @@ const VideoUpload = ({ fetchVideos }: VideoUploadProps) => {
       file, 
       () => {
         fetchVideos();
-        if (fileInputRef.current) fileInputRef.current.value = '';
+        resetForm();
       },
-      (progress) => setProgress(progress)
+      (progress) => setProgress(progress),
+      () => {
+        resetForm();
+        setIsLoading(false);
+      }
     );
     
     setIsLoading(false);

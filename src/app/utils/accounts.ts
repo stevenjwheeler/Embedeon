@@ -10,8 +10,7 @@ export const getAuthenticatedUser = async () => {
     const { data: { user }, error } = await supabase.auth.getUser();
     if (error) throw error;
     return user;
-  } catch (error) {
-    console.error('Auth error:', error);
+  } catch {
     return null;
   }
 };
@@ -173,8 +172,7 @@ export const handleLogout = async (setIsLoggedIn?: (isLoggedIn: boolean) => void
       // Fallback to page reload if no state setter is provided
       window.location.reload();
     }
-  } catch (error) {
-    console.error('Logout error:', error);
+  } catch {
     toaster.create({
       title: 'Error during logout. Please try again.',
       type: 'error',
@@ -210,14 +208,9 @@ export const deleteUserAccount = async (setIsLoggedIn?: (isLoggedIn: boolean) =>
     if (videos && videos.length > 0) {
       const filePaths = videos.map(video => `${user.id}/${video.generated_name}`);
       
-      const { error: storageError } = await supabase.storage
+      await supabase.storage
         .from('videos')
         .remove(filePaths);
-      
-      if (storageError) {
-        console.error('Storage deletion error:', storageError);
-        // Continue even if storage deletion has issues
-      }
     }
     
     // Step 4: Delete all user's database records
@@ -251,7 +244,6 @@ export const deleteUserAccount = async (setIsLoggedIn?: (isLoggedIn: boolean) =>
     await handleLogout(setIsLoggedIn);
     return true;
   } catch (error: unknown) {
-    console.log('Delete account error:', error);
     const errorMessage = error instanceof Error ? error.message : 'An unexpected error occurred';
     toaster.create({
       title: errorMessage,
