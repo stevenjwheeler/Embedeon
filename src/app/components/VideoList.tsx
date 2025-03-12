@@ -25,9 +25,9 @@ import {
   DialogTrigger,
   DialogBackdrop,
 } from "@/components/ui/dialog";
-import { toaster } from "@/components/ui/toaster";
 import { Video } from "@/app/utils/types";
 import { deleteVideo } from "../utils";
+import CopyOptionsDialog from "./CopyOptionsDialog";
 
 interface VideoListProps {
   videos: Video[];
@@ -39,6 +39,10 @@ const VideoList = ({ videos, fetchVideos }: VideoListProps) => {
   const [selectedVideo, setSelectedVideo] = useState<Video | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const cancelRef = useRef<HTMLButtonElement>(null);
+  
+  // Add state for the copy options dialog
+  const [isCopyDialogOpen, setIsCopyDialogOpen] = useState(false);
+  const [videoCopyOptions, setVideoCopyOptions] = useState<Video | null>(null);
 
   const handleDeleteVideo = async (videoId: string) => {
     if (!selectedVideo) return;
@@ -58,6 +62,12 @@ const VideoList = ({ videos, fetchVideos }: VideoListProps) => {
   const onDeleteClick = (video: Video) => {
     setSelectedVideo(video);
     setIsOpen(true);
+  };
+  
+  // Add handler for copy button click
+  const onCopyClick = (video: Video) => {
+    setVideoCopyOptions(video);
+    setIsCopyDialogOpen(true);
   };
 
   const onClose = () => {
@@ -124,15 +134,7 @@ const VideoList = ({ videos, fetchVideos }: VideoListProps) => {
                   <Button
                     colorScheme="blue"
                     size="sm"
-                    onClick={() => {
-                      navigator.clipboard.writeText(
-                        `<iframe src="${video.url}" frameborder="0" allowfullscreen></iframe>`
-                      );
-                      toaster.create({
-                        title: "Embed code copied to clipboard.",
-                        type: "info",
-                      });
-                    }}
+                    onClick={() => onCopyClick(video)} // Update to use new handler
                   >
                     Copy embed
                   </Button>
@@ -152,6 +154,7 @@ const VideoList = ({ videos, fetchVideos }: VideoListProps) => {
         </Box>
       )}
 
+      {/* Delete confirmation dialog */}
       <DialogRoot open={isOpen}>
         <DialogBackdrop />
         <DialogTrigger />
@@ -209,6 +212,18 @@ const VideoList = ({ videos, fetchVideos }: VideoListProps) => {
           </DialogFooter>
         </DialogContent>
       </DialogRoot>
+      
+      {/* Copy options dialog */}
+      {videoCopyOptions && (
+        <CopyOptionsDialog 
+          isOpen={isCopyDialogOpen}
+          onClose={() => {
+            setIsCopyDialogOpen(false);
+            setVideoCopyOptions(null);
+          }}
+          videoUrl={videoCopyOptions.url}
+        />
+      )}
     </VStack>
   );
 };

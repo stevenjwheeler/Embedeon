@@ -1,0 +1,115 @@
+"use client";
+
+import {
+  DialogBody,
+  DialogCloseTrigger,
+  DialogContent,
+  DialogHeader,
+  DialogRoot,
+  DialogTitle,
+  DialogBackdrop,
+} from "@/components/ui/dialog";
+import {
+  VStack,
+  Button,
+  Box,
+  Separator,
+  Text,
+  Flex,
+  Input,
+  useClipboard,
+} from "@chakra-ui/react";
+import { toaster } from "@/components/ui/toaster";
+
+interface CopyOptionsDialogProps {
+  isOpen: boolean;
+  onClose: () => void;
+  videoUrl: string;
+}
+
+const CopyOptionsDialog = ({
+  isOpen,
+  onClose,
+  videoUrl,
+}: CopyOptionsDialogProps) => {
+  // Generate embed code
+  const embedCode = `<iframe src="${videoUrl}" frameborder="0" allowfullscreen></iframe>`;
+  
+  // Set up clipboard functionality for both options
+  const directLinkClipboard = useClipboard({ value: videoUrl });
+  const embedCodeClipboard = useClipboard({ value: embedCode });
+
+  return (
+    <DialogRoot open={isOpen}>
+      <DialogBackdrop />
+      <DialogContent>
+        <DialogCloseTrigger onClick={onClose} />
+        <DialogHeader>
+          <DialogTitle>Copy Embed</DialogTitle>
+        </DialogHeader>
+        <Separator />
+        <DialogBody>
+          <VStack gap={6} align="stretch">
+            <Box>
+              <Text fontWeight="bold" mb={2} mt={4}>Direct Video Link</Text>
+              <Text fontSize="sm" color="gray.500" mb={3}>
+                A direct link to the video.
+              </Text>
+              <Flex>
+                <Input 
+                  value={videoUrl} 
+                  readOnly 
+                  mr={2}
+                />
+                <Button
+                  onClick={() => {
+                    directLinkClipboard.copy();
+                    toaster.create({
+                      title: "Direct link copied to clipboard",
+                    });
+                  }}
+                >
+                  {directLinkClipboard.copied ? "Copied" : "Copy"}
+                </Button>
+              </Flex>
+            </Box>
+
+            <Separator />
+            
+            <Box>
+              <Text fontWeight="bold" mb={2}>Embed Code</Text>
+              <Text fontSize="sm" color="gray.500" mb={3}>
+                A pregenerated HTML code snippet to embed the video.
+              </Text>
+              <Flex>
+                <Input 
+                  value={embedCode} 
+                  readOnly 
+                  mr={2}
+                />
+                <Button
+                  onClick={() => {
+                    embedCodeClipboard.copy();
+                    toaster.create({
+                      title: "Embed code copied to clipboard",
+                    });
+                  }}
+                >
+                  {embedCodeClipboard.copied ? "Copied" : "Copy"}
+                </Button>
+              </Flex>
+            </Box>
+
+            <Box pt={4}>
+              <Button onClick={onClose} width="full">
+                Close
+              </Button>
+            </Box>
+          </VStack>
+        </DialogBody>
+      </DialogContent>
+    </DialogRoot>
+  );
+};
+
+export default CopyOptionsDialog;
