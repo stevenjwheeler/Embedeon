@@ -25,14 +25,17 @@ import { FiSettings, FiLogOut, FiFlag } from "react-icons/fi";
 import SettingsDialog from "./components/SettingsDialog";
 import TermsAndPrivacyDialog from "./components/TermsAndPrivacyDialog";
 import ReportEmbedDialog from "./components/ReportDialog";
-import { Video } from "@/utils/types";
+import { Video } from "@/app/utils/types";
+import DonateDialog from "./components/DonateDialog";
 
 const HomePage = () => {
   const [isRegistering, setIsRegistering] = useState<boolean>(false);
   const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
-  const [isTermsAndPrivacyOpen, setIsTermsAndPrivacyOpen] = useState<boolean>(false);
+  const [isTermsAndPrivacyOpen, setIsTermsAndPrivacyOpen] =
+    useState<boolean>(false);
   const [isReportEmbedOpen, setIsReportEmbedOpen] = useState<boolean>(false);
+  const [isDonationOpen, setIsDonationOpen] = useState<boolean>(false);
   const [videos, setVideos] = useState<Video[]>([]);
 
   useEffect(() => {
@@ -44,7 +47,7 @@ const HomePage = () => {
         fetchVideos(setVideos);
       }
     };
-    
+
     checkAuth();
   }, []);
 
@@ -120,7 +123,10 @@ const HomePage = () => {
               <Text fontSize="lg" alignSelf="flex-start">
                 Your uploaded videos and embeds:
               </Text>
-              <VideoList videos={videos} fetchVideos={() => fetchVideos(setVideos)} />
+              <VideoList
+                videos={videos}
+                fetchVideos={() => fetchVideos(setVideos)}
+              />
             </VStack>
           </CardBody>
           <Alert.Root
@@ -133,9 +139,11 @@ const HomePage = () => {
           >
             <Alert.Indicator />
             <Alert.Title>
-              Embedeon is 100% free to use, but relies on donations to keep the
-              service running. If you find this service useful, please consider
-              donating to support the service.
+              <Link color="blue.500" onClick={() => setIsDonationOpen(true)}>
+                Embedeon is 100% free to use, but relies on donations to keep
+                the service running. If you find this useful, please
+                consider donating to support the service. (Click here to learn how to!)
+              </Link>
             </Alert.Title>
           </Alert.Root>
         </Card.Root>
@@ -154,12 +162,22 @@ const HomePage = () => {
           isOpen={isTermsAndPrivacyOpen}
           onClose={() => setIsTermsAndPrivacyOpen(false)}
         />
+        <DonateDialog
+          isOpen={isDonationOpen}
+          onClose={() => setIsDonationOpen(false)}
+        />
       </Flex>
     );
   }
 
   return (
-    <Flex height="100vh" alignItems="center" justifyContent="center" padding={5} py={8}>
+    <Flex
+      height="100vh"
+      alignItems="center"
+      justifyContent="center"
+      padding={5}
+      py={8}
+    >
       <Toaster />
       <Card.Root maxW="lg" w="full" shadow="xl">
         <CardHeader display="flex" justifyContent="space-between">
@@ -204,7 +222,10 @@ const HomePage = () => {
         <Card.Footer>
           <Text fontSize="sm" color="gray.500">
             By using Embedeon, you agree to our{" "}
-            <Link color="blue.500" onClick={() => setIsTermsAndPrivacyOpen(true)}>
+            <Link
+              color="blue.500"
+              onClick={() => setIsTermsAndPrivacyOpen(true)}
+            >
               Terms of Service and Privacy Policy
             </Link>
             .

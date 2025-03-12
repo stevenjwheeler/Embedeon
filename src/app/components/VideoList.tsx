@@ -26,7 +26,7 @@ import {
   DialogBackdrop,
 } from "@/components/ui/dialog";
 import { toaster } from "@/components/ui/toaster";
-import { Video } from "@/utils/types";
+import { Video } from "@/app/utils/types";
 import { deleteVideo } from "../utils";
 
 interface VideoListProps {

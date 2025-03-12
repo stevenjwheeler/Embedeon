@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { VStack, Input, Button, Text, Box } from "@chakra-ui/react";
+import { VStack, Input, Button, Text, Box, HStack } from "@chakra-ui/react";
 import { Field } from "@/components/ui/field";
 import { toaster } from "@/components/ui/toaster";
 import { registerUser, loginUser } from "../utils";
@@ -163,15 +163,24 @@ const AuthForm = ({
         >
           {isRegistering ? "Register" : "Login"}
         </Button>
-
-        <Text fontSize="sm" mt={5}>
-          {isRegistering
-            ? "Already have an account?"
-            : "Don't have an account?"}
-          <Button onClick={onToggle} ml={4} type="button">
-            {isRegistering ? "Login" : "Register"}
-          </Button>
-        </Text>
+        
+        <HStack mt={2}>
+        {!isRegistering && (
+            <Text fontSize="sm" color="gray.500">
+              <Button type="button" disabled={true}>
+                <VStack gap={0}>
+                  <Text mb={-2}>Forgot password</Text>
+                  <Text fontSize="xs" color="gray.400">(Currently unavailable)</Text>
+                </VStack>
+              </Button>
+            </Text>
+          )}
+          <Text fontSize="sm">
+            <Button onClick={onToggle} type="button">
+              {isRegistering ? "Login to an existing account" : "Register a new account"}
+            </Button>
+          </Text>
+        </HStack>
       </VStack>
     </Box>
   );
