@@ -2,7 +2,15 @@
 
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { VStack, Input, Button, Text, Box, HStack } from "@chakra-ui/react";
+import {
+  VStack,
+  Input,
+  Button,
+  Text,
+  Box,
+  HStack,
+  Alert,
+} from "@chakra-ui/react";
 import { Field } from "@/components/ui/field";
 import { toaster } from "@/components/ui/toaster";
 import { registerUser, loginUser } from "../utils";
@@ -58,25 +66,17 @@ const AuthForm = ({
         setIsLoggedIn(true);
         fetchVideos();
       };
-      
+
       let success = false;
-      
+
       if (isRegistering) {
-        success = await registerUser(
-          data.email, 
-          data.password, 
-          onAuthSuccess
-        );
-        
+        success = await registerUser(data.email, data.password, onAuthSuccess);
+
         if (success) {
           reset();
         }
       } else {
-        success = await loginUser(
-          data.email, 
-          data.password, 
-          onAuthSuccess
-        );
+        success = await loginUser(data.email, data.password, onAuthSuccess);
       }
     } catch {
       toaster.create({
@@ -163,24 +163,45 @@ const AuthForm = ({
         >
           {isRegistering ? "Register" : "Login"}
         </Button>
-        
+
         <HStack mt={2}>
-        {!isRegistering && (
+          {!isRegistering && (
             <Text fontSize="sm" color="gray.500">
               <Button type="button" disabled={true}>
                 <VStack gap={0}>
                   <Text mb={-2}>Forgot password</Text>
-                  <Text fontSize="xs" color="gray.400">(Currently unavailable)</Text>
+                  <Text fontSize="xs" color="gray.400">
+                    (Currently unavailable)
+                  </Text>
                 </VStack>
               </Button>
             </Text>
           )}
           <Text fontSize="sm">
             <Button onClick={onToggle} type="button">
-              {isRegistering ? "Login to an existing account" : "Register a new account"}
+              {isRegistering
+                ? "Login to an existing account"
+                : "Register a new account"}
             </Button>
           </Text>
         </HStack>
+        {!isRegistering && (
+          <Alert.Root
+            status="warning"
+            variant="subtle"
+            size="sm"
+            flexDirection="row"
+            alignItems="center"
+            justifyContent="center"
+          >
+            <Alert.Indicator />
+            <Alert.Title>
+              The forgot password feature is currently unavailable due to issues
+              with the email service provider. We are working on a fix and will
+              re-enable when it is resolved. Thank you for your patience.
+            </Alert.Title>
+          </Alert.Root>
+        )}
       </VStack>
     </Box>
   );
