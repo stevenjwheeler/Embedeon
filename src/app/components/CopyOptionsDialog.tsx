@@ -50,7 +50,8 @@ const CopyOptionsDialog = ({
   const embedCode = `<iframe src="${videoUrl}" frameborder="0" allowfullscreen></iframe>`;
   
   // Set up clipboard functionality for both options
-  const directLinkClipboard = useClipboard({ value: fullURL });
+  const directLinkClipboard = useClipboard({ value: videoUrl });
+  const patreonLinkClipboard = useClipboard({ value: fullURL });
   const embedCodeClipboard = useClipboard({ value: embedCode });
 
   return (
@@ -77,14 +78,14 @@ const CopyOptionsDialog = ({
                 />
                 <Button
                   onClick={() => {
-                    directLinkClipboard.copy();
+                    patreonLinkClipboard.copy();
                     toaster.create({
                       title: "Patreon-friendly link copied to clipboard",
                     });
                   }}
                   disabled={!fullURL}
                 >
-                  {directLinkClipboard.copied ? "Copied" : "Copy"}
+                  {patreonLinkClipboard.copied ? "Copied" : "Copy"}
                 </Button>
               </Flex>
             </Box>
