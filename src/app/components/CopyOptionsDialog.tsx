@@ -42,14 +42,14 @@ const CopyOptionsDialog = ({
     // Get the origin (protocol + hostname + port)
     const origin = window.location.origin;
     
-    // Generate the full metadata API URL
-    setFullURL(`${origin}/api/video-metadata?userid=${userId}&videoid=${videoId}`);
+    // Generate the URL to our video API endpoint
+    setFullURL(`${origin}/api/video?userid=${userId}&videoid=${videoId}`);
   }, [userId, videoId]);
   
-  // Generate embed code
-  const embedCode = `<iframe src="${videoUrl}" frameborder="0" allowfullscreen></iframe>`;
+  // Generate embed code using our proxied URL
+  const embedCode = `<iframe src="${fullURL}" frameborder="0" allowfullscreen></iframe>`;
   
-  // Set up clipboard functionality for both options
+  // Set up clipboard functionality for all options
   const directLinkClipboard = useClipboard({ value: videoUrl });
   const patreonLinkClipboard = useClipboard({ value: fullURL });
   const embedCodeClipboard = useClipboard({ value: embedCode });
