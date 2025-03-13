@@ -32,7 +32,7 @@ interface CopyOptionsDialogProps {
 const CopyOptionsDialog = ({
   isOpen,
   onClose,
-  videoUrl,
+/*   videoUrl, */
   userId,
   videoId,
 }: CopyOptionsDialogProps) => {
@@ -98,7 +98,7 @@ const CopyOptionsDialog = ({
               </Text>
               <Flex>
                 <Input
-                  value={videoUrl}
+                  value={fullURL}
                   readOnly
                   mr={2}
                 />
