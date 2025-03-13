@@ -92,7 +92,7 @@ const CopyOptionsDialog = ({
             <Separator />*/}
 
             <Box>
-              <Text fontWeight="bold" mb={2}>Video link</Text>
+              <Text fontWeight="bold" mb={2} mt={3}>Video link</Text>
               <Text fontSize="sm" color="gray.500" mb={3}>
                 A link to the video on embedeon.
               </Text>
