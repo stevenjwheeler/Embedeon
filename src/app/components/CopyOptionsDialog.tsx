@@ -50,8 +50,7 @@ const CopyOptionsDialog = ({
   const embedCode = `<iframe src="${fullURL}" frameborder="0" allowfullscreen></iframe>`;
   
   // Set up clipboard functionality for all options
-  const directLinkClipboard = useClipboard({ value: videoUrl });
-  const patreonLinkClipboard = useClipboard({ value: fullURL });
+  const directLinkClipboard = useClipboard({ value: fullURL });
   const embedCodeClipboard = useClipboard({ value: embedCode });
 
   return (
@@ -65,7 +64,7 @@ const CopyOptionsDialog = ({
         <Separator />
         <DialogBody>
           <VStack gap={6} align="stretch">
-          <Box>
+            {/* <Box>
               <Text fontWeight="bold" mb={2} mt={4}>Patreon-friendly link</Text>
               <Text fontSize="sm" color="gray.500" mb={3}>
                 Use this link for Patreon embedding.
@@ -90,7 +89,7 @@ const CopyOptionsDialog = ({
               </Flex>
             </Box>
 
-            <Separator />
+            <Separator />*/}
 
             <Box>
               <Text fontWeight="bold" mb={2}>Direct video link</Text>
