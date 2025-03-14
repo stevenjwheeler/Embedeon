@@ -185,7 +185,6 @@ const AuthForm = ({
             </Button>
           </Text>
         </HStack>
-        {!isRegistering && (
           <Alert.Root
             status="warning"
             variant="subtle"
@@ -196,12 +195,9 @@ const AuthForm = ({
           >
             <Alert.Indicator />
             <Alert.Title>
-              The forgot password feature is currently unavailable due to issues
-              with the email service provider. We are working on a fix and will
-              re-enable when it is resolved. Thank you for your patience.
+              Signups are temporarily disabled while we work on the app. Please check back later.
             </Alert.Title>
           </Alert.Root>
-        )}
       </VStack>
     </Box>
   );
