@@ -41,13 +41,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     // Explicitly build the player URL - this is important!
     const playerUrl = `${origin}/video/${userid}/${videoid}`;
-
-    // Log the values before constructing the iframe HTML
-    console.log("playerUrl:", playerUrl);
-    console.log("maxWidth:", maxWidth);
-    console.log("maxHeight:", maxHeight);
-
-    // Build the iframe HTML - this must be properly escaped
+    
+    // Use a minimal iframe HTML to maximize compatibility
     const iframeHtml = `<iframe src="${playerUrl}" width="${maxWidth}" height="${maxHeight}" frameborder="0" allowfullscreen></iframe>`;
 
     console.log("Generated iframe HTML:", iframeHtml);
@@ -56,13 +51,13 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const response = {
       version: '1.0',
       type: 'video',
-      provider_name: 'Embedeon',
+      provider_name: 'Embedeon', // Make sure this matches what Patreon expects
       provider_url: origin,
-      title: `Video ${videoid}`,
-      html: iframeHtml,
+      title: `Embedeon Video Player - ${videoid.substring(0, 8)}`,
+      html: iframeHtml, // Make sure the iframe HTML is valid
       width: maxWidth,
-      height: maxHeight,
-      author_name: 'Embedeon',
+      height: maxHeight, 
+      author_name: 'Embedeon'
     };
 
     // Set CORS headers
@@ -70,18 +65,18 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 
-    // Set cache control
-    res.setHeader('Cache-Control', 'public, max-age=86400');
+    // Set cache control - shorter for debugging
+    res.setHeader('Cache-Control', 'public, max-age=60');
 
     if (format === 'xml') {
-      // Convert to XML (simplified version)
+      // Convert to XML
       res.setHeader('Content-Type', 'text/xml+oembed');
       let xml = '<?xml version="1.0" encoding="utf-8"?><oembed>';
       for (const [key, value] of Object.entries(response)) {
         if (key === 'html') {
           // Special handling for HTML to ensure proper XML escaping
           xml += `<${key}>${escapeXml(value as string)}</${key}>`;
-        } else {
+        } else if (value !== null && value !== undefined) {
           xml += `<${key}>${value}</${key}>`;
         }
       }
