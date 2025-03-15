@@ -43,7 +43,7 @@ const CopyOptionsDialog = ({
     const origin = window.location.origin;
     
     // Generate the URL to our video API endpoint
-    setFullURL(`${origin}/api/video?userid=${userId}&videoid=${videoId}`);
+    setFullURL(`${origin}/video/${userId}/${videoId}`);
   }, [userId, videoId]);
   
   // Generate embed code using our proxied URL

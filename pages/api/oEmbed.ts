@@ -1,0 +1,62 @@
+// pages/api/oembed.ts
+import type { NextApiRequest, NextApiResponse } from 'next';
+
+export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+  const { url } = req.query;
+  const format = req.query.format || 'json';
+  
+  if (!url || typeof url !== 'string') {
+    return res.status(400).json({ error: 'Missing URL parameter' });
+  }
+  
+  try {
+    // Extract userid and videoid from the URL
+    const urlObj = new URL(url);
+    const pathParts = urlObj.pathname.split('/');
+    const videoPath = pathParts[pathParts.length - 1];
+    
+    // Get the origin from the request URL
+    const origin = urlObj.origin;
+    
+    // Extract dimensions
+    const maxWidth = parseInt(req.query.maxwidth as string) || 1280;
+    const maxHeight = parseInt(req.query.maxheight as string) || 720;
+    
+    // Build the oEmbed response
+    const response = {
+      version: '1.0',
+      type: 'video',
+      provider_name: 'Embedeon',
+      provider_url: origin,
+      title: `Video ${videoPath}`,
+      html: `<iframe src="${url}" width="${maxWidth}" height="${maxHeight}" frameborder="0" allowfullscreen></iframe>`,
+      width: maxWidth,
+      height: maxHeight,
+    };
+    
+    // Set CORS headers
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    
+    // Set cache control
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    
+    if (format === 'xml') {
+      // Convert to XML (simplified version)
+      res.setHeader('Content-Type', 'application/xml');
+      let xml = '<?xml version="1.0" encoding="utf-8"?><oembed>';
+      for (const [key, value] of Object.entries(response)) {
+        xml += `<${key}>${value}</${key}>`;
+      }
+      xml += '</oembed>';
+      return res.send(xml);
+    } else {
+      res.setHeader('Content-Type', 'application/json');
+      return res.json(response);
+    }
+  } catch (error) {
+    console.error('Error processing oEmbed request:', error);
+    return res.status(500).json({ error: 'Internal server error' });
+  }
+}
