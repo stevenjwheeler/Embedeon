@@ -13,7 +13,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     // Extract userid and videoid from the URL
     const urlObj = new URL(url);
     const pathParts = urlObj.pathname.split('/');
-    const videoPath = pathParts[pathParts.length - 1];
+    
+    // Assuming URL format is /video/[userid]/[videoid]
+    const videoid = pathParts[pathParts.length - 1];
+    const userid = pathParts[pathParts.length - 2];
     
     // Get the origin from the request URL
     const origin = urlObj.origin;
@@ -28,10 +31,15 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       type: 'video',
       provider_name: 'Embedeon',
       provider_url: origin,
-      title: `Video ${videoPath}`,
+      title: `Video ${videoid}`,
       html: `<iframe src="${url}" width="${maxWidth}" height="${maxHeight}" frameborder="0" allowfullscreen></iframe>`,
       width: maxWidth,
       height: maxHeight,
+      // Additional fields that might help Embedly
+      author_name: 'Embedeon',
+      thumbnail_url: `${origin}/api/thumbnail?userid=${userid}&videoid=${videoid}`,
+      thumbnail_width: 480, 
+      thumbnail_height: 360
     };
     
     // Set CORS headers
@@ -44,7 +52,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     
     if (format === 'xml') {
       // Convert to XML (simplified version)
-      res.setHeader('Content-Type', 'application/xml');
+      res.setHeader('Content-Type', 'text/xml+oembed');
       let xml = '<?xml version="1.0" encoding="utf-8"?><oembed>';
       for (const [key, value] of Object.entries(response)) {
         xml += `<${key}>${value}</${key}>`;
@@ -52,7 +60,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       xml += '</oembed>';
       return res.send(xml);
     } else {
-      res.setHeader('Content-Type', 'application/json');
+      // Critical: Set the correct content type that Embedly expects
+      res.setHeader('Content-Type', 'application/json+oembed');
       return res.json(response);
     }
   } catch (error) {
