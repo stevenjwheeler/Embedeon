@@ -15,8 +15,23 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const pathParts = urlObj.pathname.split('/');
     
     // Assuming URL format is /video/[userid]/[videoid]
-    const videoid = pathParts[pathParts.length - 1];
-    const userid = pathParts[pathParts.length - 2];
+    let videoid = '';
+    let userid = '';
+    
+    // Make sure we have enough path parts
+    if (pathParts.length >= 4) {
+      videoid = pathParts[pathParts.length - 1];
+      userid = pathParts[pathParts.length - 2];
+    }
+    
+    // Return error if we couldn't extract the IDs
+    if (!userid || !videoid) {
+      return res.status(400).json({ 
+        error: 'Could not extract userid and videoid from URL',
+        url: url,
+        pathParts: pathParts
+      });
+    }
     
     // Get the origin from the request URL
     const origin = urlObj.origin;
@@ -25,6 +40,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const maxWidth = parseInt(req.query.maxwidth as string) || 1280;
     const maxHeight = parseInt(req.query.maxheight as string) || 720;
     
+    // The URL for the player
+    const playerUrl = `${origin}/video/${userid}/${videoid}`;
+    
     // Build the oEmbed response
     const response = {
       version: '1.0',
@@ -32,7 +50,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       provider_name: 'Embedeon',
       provider_url: origin,
       title: `Video ${videoid}`,
-      html: `<iframe src="${url}" width="${maxWidth}" height="${maxHeight}" frameborder="0" allowfullscreen></iframe>`,
+      html: `<iframe src="${playerUrl}" width="${maxWidth}" height="${maxHeight}" frameborder="0" allowfullscreen></iframe>`,
       width: maxWidth,
       height: maxHeight,
       // Additional fields that might help Embedly
@@ -66,6 +84,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     }
   } catch (error) {
     console.error('Error processing oEmbed request:', error);
-    return res.status(500).json({ error: 'Internal server error' });
+    return res.status(500).json({ error: 'Internal server error', message: error.message });
   }
 }

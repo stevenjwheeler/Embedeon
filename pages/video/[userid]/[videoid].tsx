@@ -7,6 +7,7 @@ export default function VideoPage() {
   const { userid, videoid } = router.query;
   const [videoUrl, setVideoUrl] = useState('');
   const [origin, setOrigin] = useState('');
+  const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
     // Get the current origin when on client side
@@ -16,17 +17,39 @@ export default function VideoPage() {
       // Get the Supabase URL for the video
       const url = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/videos/${userid}/${videoid}`;
       setVideoUrl(url);
+      setIsLoaded(true);
     }
   }, [userid, videoid]);
 
+  // Extract query params from URL if router.query isn't available yet
+  const extractFromPath = () => {
+    if (typeof window !== 'undefined') {
+      const path = window.location.pathname;
+      const parts = path.split('/');
+      if (parts.length >= 4) {
+        return {
+          userid: parts[2],
+          videoid: parts[3]
+        };
+      }
+    }
+    return { userid: null, videoid: null };
+  };
+
+  const params = !userid || !videoid ? extractFromPath() : { userid, videoid };
+  
   // Get the full page URL
   const pageUrl = typeof window !== 'undefined' 
     ? window.location.href 
-    : `${origin || 'https://embedeon.oasislab.co.uk'}/video/${userid}/${videoid}`;
+    : `${origin || 'https://embedeon.oasislab.co.uk'}/video/${params.userid}/${params.videoid}`;
 
   // Build the oEmbed URL dynamically
   const oEmbedUrl = `${origin || 'https://embedeon.oasislab.co.uk'}/api/oEmbed?url=${encodeURIComponent(pageUrl)}`;
 
+  // For metadata, ensure we don't show "undefined"
+  const safeUserid = params.userid || '';
+  const safeVideoid = params.videoid || '';
+  
   return (
     <>
       <Head>
@@ -90,4 +113,16 @@ export default function VideoPage() {
       </div>
     </>
   );
+}
+
+// Add getServerSideProps to handle server-side rendering with query params
+export async function getServerSideProps(context) {
+  const { userid, videoid } = context.params;
+  
+  return {
+    props: {
+      initialUserid: userid || null,
+      initialVideoid: videoid || null
+    }
+  };
 }
