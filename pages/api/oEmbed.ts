@@ -42,6 +42,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     // Explicitly build the player URL - this is important!
     const playerUrl = `${origin}/video/${userid}/${videoid}`;
 
+    // Log the values before constructing the iframe HTML
+    console.log("playerUrl:", playerUrl);
+    console.log("maxWidth:", maxWidth);
+    console.log("maxHeight:", maxHeight);
+
     // Build the iframe HTML - this must be properly escaped
     const iframeHtml = `<iframe src="${playerUrl}" width="${maxWidth}" height="${maxHeight}" frameborder="0" allowfullscreen></iframe>`;
 
@@ -54,7 +59,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       provider_name: 'Embedeon',
       provider_url: origin,
       title: `Video ${videoid}`,
-      html: iframeHtml, // Use the explicitly built HTML
+      html: iframeHtml,
       width: maxWidth,
       height: maxHeight,
       author_name: 'Embedeon',
