@@ -16,10 +16,10 @@ export default function VideoPage({ initialUserid, initialVideoid }: VideoPagePr
   useEffect(() => {
     // Get the current origin when on client side
     setOrigin(window.location.origin);
-    
+
     const currentUserid = (routerUserid || initialUserid) as string;
     const currentVideoid = (routerVideoid || initialVideoid) as string;
-    
+
     if (currentUserid && currentVideoid) {
       // Get the Supabase URL for the video
       const url = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/videos/${currentUserid}/${currentVideoid}`;
@@ -46,36 +46,39 @@ export default function VideoPage({ initialUserid, initialVideoid }: VideoPagePr
   const currentUserid = routerUserid || initialUserid;
   const currentVideoid = routerVideoid || initialVideoid;
   const params = (!currentUserid || !currentVideoid) ? extractFromPath() : { userid: currentUserid, videoid: currentVideoid };
-  
+
   // Get the full page URL
-  const pageUrl = typeof window !== 'undefined' 
-    ? window.location.href 
+  const pageUrl = typeof window !== 'undefined'
+    ? window.location.href
     : `${origin || 'https://embedeon.oasislab.co.uk'}/video/${params.userid}/${params.videoid}`;
 
   // Build the oEmbed URL dynamically
   const oEmbedUrl = `${origin || 'https://embedeon.oasislab.co.uk'}/api/oEmbed?url=${encodeURIComponent(pageUrl)}`;
-  
+
+  // Build thumbnail URL
+  const thumbnailUrl = `${origin || 'https://embedeon.oasislab.co.uk'}/api/thumbnail?userid=${params.userid}&videoid=${params.videoid}`;
+
   return (
     <>
       <Head>
         <title>Video Player - Embedeon</title>
-        
+
         {/* oEmbed discovery link - use both formats Embedly might check */}
-        <link 
-          rel="alternate" 
-          type="application/json+oembed" 
+        <link
+          rel="alternate"
+          type="application/json+oembed"
           href={oEmbedUrl}
-          title="Video Player oEmbed" 
+          title="Video Player oEmbed"
         />
-        
+
         {/* Some services look for this format too */}
-        <link 
-          rel="alternate" 
-          type="text/json+oembed" 
+        <link
+          rel="alternate"
+          type="text/json+oembed"
           href={oEmbedUrl}
-          title="Video Player oEmbed" 
+          title="Video Player oEmbed"
         />
-        
+
         {/* Open Graph video tags - critical for Embedly */}
         <meta property="og:site_name" content="Embedeon" />
         <meta property="og:title" content="Embedeon Video Player" />
@@ -88,7 +91,10 @@ export default function VideoPage({ initialUserid, initialVideoid }: VideoPagePr
         <meta property="og:video:type" content="video/mp4" />
         <meta property="og:video:width" content="1280" />
         <meta property="og:video:height" content="720" />
-        
+
+        {/* Add the og:image tag */}
+        <meta property="og:image" content={thumbnailUrl} />
+
         {/* Twitter Card metadata */}
         <meta name="twitter:card" content="player" />
         <meta name="twitter:title" content="Embedeon Video Player" />
@@ -97,15 +103,15 @@ export default function VideoPage({ initialUserid, initialVideoid }: VideoPagePr
         <meta name="twitter:player:width" content="1280" />
         <meta name="twitter:player:height" content="720" />
       </Head>
-      <div style={{ 
-        display: 'flex', 
-        justifyContent: 'center', 
+      <div style={{
+        display: 'flex',
+        justifyContent: 'center',
         alignItems: 'center',
         minHeight: '100vh',
         background: 'black'
       }}>
         {videoUrl ? (
-          <video 
+          <video
             controls
             autoPlay
             playsInline
@@ -125,7 +131,7 @@ import { GetServerSidePropsContext } from 'next';
 
 export async function getServerSideProps(context: GetServerSidePropsContext) {
   const { userid, videoid } = context.params || { userid: null, videoid: null };
-  
+
   return {
     props: {
       initialUserid: userid || null,
