@@ -40,8 +40,13 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const maxWidth = parseInt(req.query.maxwidth as string) || 1280;
     const maxHeight = parseInt(req.query.maxheight as string) || 720;
     
-    // The URL for the player
+    // Explicitly build the player URL - this is important!
     const playerUrl = `${origin}/video/${userid}/${videoid}`;
+    
+    // Build the iframe HTML - this must be properly escaped
+    const iframeHtml = `<iframe src="${playerUrl}" width="${maxWidth}" height="${maxHeight}" frameborder="0" allowfullscreen></iframe>`;
+    
+    console.log("Generated iframe HTML:", iframeHtml); // Debug log
     
     // Build the oEmbed response
     const response = {
@@ -50,10 +55,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       provider_name: 'Embedeon',
       provider_url: origin,
       title: `Video ${videoid}`,
-      html: `<iframe src="${playerUrl}" width="${maxWidth}" height="${maxHeight}" frameborder="0" allowfullscreen></iframe>`,
+      html: iframeHtml, // Use the explicitly built HTML
       width: maxWidth,
       height: maxHeight,
-      // Additional fields that might help Embedly
       author_name: 'Embedeon',
       thumbnail_url: `${origin}/api/thumbnail?userid=${userid}&videoid=${videoid}`,
       thumbnail_width: 480, 
@@ -73,17 +77,40 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       res.setHeader('Content-Type', 'text/xml+oembed');
       let xml = '<?xml version="1.0" encoding="utf-8"?><oembed>';
       for (const [key, value] of Object.entries(response)) {
-        xml += `<${key}>${value}</${key}>`;
+        if (key === 'html') {
+          // Special handling for HTML to ensure proper XML escaping
+          xml += `<${key}>${escapeXml(value as string)}</${key}>`;
+        } else {
+          xml += `<${key}>${value}</${key}>`;
+        }
       }
       xml += '</oembed>';
       return res.send(xml);
     } else {
       // Critical: Set the correct content type that Embedly expects
       res.setHeader('Content-Type', 'application/json+oembed');
+      
+      // Log the final response for debugging
+      console.log("Final oEmbed response:", JSON.stringify(response));
+      
       return res.json(response);
     }
   } catch (error) {
     console.error('Error processing oEmbed request:', error);
-    return res.status(500).json({ error: 'Internal server error', message: (error as Error).message });
+    return res.status(500).json({ 
+      error: 'Internal server error', 
+      message: (error as Error).message,
+      stack: process.env.NODE_ENV === 'development' ? (error as Error).stack : undefined 
+    });
   }
+}
+
+// Helper function for XML escaping
+function escapeXml(unsafe: string): string {
+  return unsafe
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
 }
