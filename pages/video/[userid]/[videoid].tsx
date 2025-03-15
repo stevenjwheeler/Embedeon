@@ -2,24 +2,30 @@ import { useRouter } from 'next/router';
 import Head from 'next/head';
 import { useEffect, useState } from 'react';
 
-export default function VideoPage() {
+interface VideoPageProps {
+  initialUserid?: string | null;
+  initialVideoid?: string | null;
+}
+
+export default function VideoPage({ initialUserid, initialVideoid }: VideoPageProps) {
   const router = useRouter();
-  const { userid, videoid } = router.query;
+  const { userid: routerUserid, videoid: routerVideoid } = router.query;
   const [videoUrl, setVideoUrl] = useState('');
   const [origin, setOrigin] = useState('');
-  const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
     // Get the current origin when on client side
     setOrigin(window.location.origin);
     
-    if (userid && videoid) {
+    const currentUserid = (routerUserid || initialUserid) as string;
+    const currentVideoid = (routerVideoid || initialVideoid) as string;
+    
+    if (currentUserid && currentVideoid) {
       // Get the Supabase URL for the video
-      const url = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/videos/${userid}/${videoid}`;
+      const url = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/videos/${currentUserid}/${currentVideoid}`;
       setVideoUrl(url);
-      setIsLoaded(true);
     }
-  }, [userid, videoid]);
+  }, [routerUserid, routerVideoid, initialUserid, initialVideoid]);
 
   // Extract query params from URL if router.query isn't available yet
   const extractFromPath = () => {
@@ -36,7 +42,10 @@ export default function VideoPage() {
     return { userid: null, videoid: null };
   };
 
-  const params = !userid || !videoid ? extractFromPath() : { userid, videoid };
+  // Use router query, initial props, or extract from path
+  const currentUserid = routerUserid || initialUserid;
+  const currentVideoid = routerVideoid || initialVideoid;
+  const params = (!currentUserid || !currentVideoid) ? extractFromPath() : { userid: currentUserid, videoid: currentVideoid };
   
   // Get the full page URL
   const pageUrl = typeof window !== 'undefined' 
@@ -45,10 +54,6 @@ export default function VideoPage() {
 
   // Build the oEmbed URL dynamically
   const oEmbedUrl = `${origin || 'https://embedeon.oasislab.co.uk'}/api/oEmbed?url=${encodeURIComponent(pageUrl)}`;
-
-  // For metadata, ensure we don't show "undefined"
-  const safeUserid = params.userid || '';
-  const safeVideoid = params.videoid || '';
   
   return (
     <>
@@ -116,8 +121,10 @@ export default function VideoPage() {
 }
 
 // Add getServerSideProps to handle server-side rendering with query params
-export async function getServerSideProps(context) {
-  const { userid, videoid } = context.params;
+import { GetServerSidePropsContext } from 'next';
+
+export async function getServerSideProps(context: GetServerSidePropsContext) {
+  const { userid, videoid } = context.params || { userid: null, videoid: null };
   
   return {
     props: {
