@@ -6,8 +6,12 @@ export default function VideoPage() {
   const router = useRouter();
   const { userid, videoid } = router.query;
   const [videoUrl, setVideoUrl] = useState('');
+  const [origin, setOrigin] = useState('');
 
   useEffect(() => {
+    // Get the current origin when on client side
+    setOrigin(window.location.origin);
+    
     if (userid && videoid) {
       // Get the Supabase URL for the video
       const url = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/videos/${userid}/${videoid}`;
@@ -18,7 +22,10 @@ export default function VideoPage() {
   // Get the full page URL
   const pageUrl = typeof window !== 'undefined' 
     ? window.location.href 
-    : `https://embedeon.oasislab.co.uk/video/${userid}/${videoid}`;
+    : `${origin || 'https://embedeon.oasislab.co.uk'}/video/${userid}/${videoid}`;
+
+  // Build the oEmbed URL dynamically
+  const oEmbedUrl = `${origin || 'https://embedeon.oasislab.co.uk'}/api/oEmbed?url=${encodeURIComponent(pageUrl)}`;
 
   return (
     <>
@@ -28,7 +35,7 @@ export default function VideoPage() {
         <link 
           rel="alternate" 
           type="application/json+oembed" 
-          href={`https://embedeon.oasislab.co.uk/api/oEmbed?url=${encodeURIComponent(pageUrl)}`} 
+          href={oEmbedUrl} 
           title="Video Player oEmbed" 
         />
       </Head>
