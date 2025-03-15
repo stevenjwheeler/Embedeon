@@ -12,6 +12,9 @@ export default function VideoPage({ initialUserid, initialVideoid }: VideoPagePr
   const { userid: routerUserid, videoid: routerVideoid } = router.query;
   const [videoUrl, setVideoUrl] = useState('');
   const [origin, setOrigin] = useState('');
+  const [videoWidth, setVideoWidth] = useState(1280);
+  const [videoHeight, setVideoHeight] = useState(720);
+  const [videoType, setVideoType] = useState('video/mp4');
 
   useEffect(() => {
     // Get the current origin when on client side
@@ -24,6 +27,15 @@ export default function VideoPage({ initialUserid, initialVideoid }: VideoPagePr
       // Get the Supabase URL for the video
       const url = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/videos/${currentUserid}/${currentVideoid}`;
       setVideoUrl(url);
+
+      // You might need to fetch video metadata to get actual dimensions
+      // For simplicity, we'll assume a default 1280x720, but in a real
+      // application, you'd want to fetch this from your video service.
+      setVideoWidth(1280);
+      setVideoHeight(720);
+
+      // Similarly, fetch the video type. Default to 'video/mp4'
+      setVideoType('video/mp4');
     }
   }, [routerUserid, routerVideoid, initialUserid, initialVideoid]);
 
@@ -55,26 +67,21 @@ export default function VideoPage({ initialUserid, initialVideoid }: VideoPagePr
   // Build the oEmbed URL dynamically
   const oEmbedUrl = `${origin || 'https://embedeon.oasislab.co.uk'}/api/oEmbed?url=${encodeURIComponent(pageUrl)}`;
 
-  // Build thumbnail URL
-  const thumbnailUrl = `${origin || 'https://embedeon.oasislab.co.uk'}/api/thumbnail?userid=${params.userid}&videoid=${params.videoid}`;
-
   return (
     <>
       <Head>
         <title>Video Player - Embedeon</title>
 
-        {/* oEmbed discovery link - use both formats Embedly might check */}
+        {/* oEmbed discovery link */}
         <link
           rel="alternate"
           type="application/json+oembed"
           href={oEmbedUrl}
           title="Video Player oEmbed"
         />
-
-        {/* Some services look for this format too */}
         <link
           rel="alternate"
-          type="text/json+oembed"
+          type="text/xml+oembed"
           href={oEmbedUrl}
           title="Video Player oEmbed"
         />
@@ -88,20 +95,9 @@ export default function VideoPage({ initialUserid, initialVideoid }: VideoPagePr
         {videoUrl && <meta property="og:video" content={videoUrl} />}
         {videoUrl && <meta property="og:video:url" content={videoUrl} />}
         {videoUrl && <meta property="og:video:secure_url" content={videoUrl} />}
-        <meta property="og:video:type" content="video/mp4" />
-        <meta property="og:video:width" content="1280" />
-        <meta property="og:video:height" content="720" />
-
-        {/* Add the og:image tag */}
-        <meta property="og:image" content={thumbnailUrl} />
-
-        {/* Twitter Card metadata */}
-        <meta name="twitter:card" content="player" />
-        <meta name="twitter:title" content="Embedeon Video Player" />
-        <meta name="twitter:description" content="Video hosted on Embedeon" />
-        {videoUrl && <meta name="twitter:player:stream" content={videoUrl} />}
-        <meta name="twitter:player:width" content="1280" />
-        <meta name="twitter:player:height" content="720" />
+        <meta property="og:video:type" content={videoType} />
+        <meta property="og:video:width" content={videoWidth.toString()} />
+        <meta property="og:video:height" content={videoHeight.toString()} />
       </Head>
       <div style={{
         display: 'flex',

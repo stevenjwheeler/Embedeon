@@ -50,7 +50,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     // Build the iframe HTML - this must be properly escaped
     const iframeHtml = `<iframe src="${playerUrl}" width="${maxWidth}" height="${maxHeight}" frameborder="0" allowfullscreen></iframe>`;
 
-    console.log("Generated iframe HTML:", iframeHtml); // Debug log
+    console.log("Generated iframe HTML:", iframeHtml);
 
     // Build the oEmbed response
     const response = {
@@ -63,9 +63,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       width: maxWidth,
       height: maxHeight,
       author_name: 'Embedeon',
-      thumbnail_url: `${origin}/api/thumbnail?userid=${userid}&videoid=${videoid}`,
-      thumbnail_width: 480,
-      thumbnail_height: 360
     };
 
     // Set CORS headers
