@@ -53,15 +53,9 @@ const VideoPage = ({
         videoRef.current?.addEventListener("timeupdate", () => {
           console.log("Current time:", videoRef.current?.currentTime);
         });
-
         videoRef.current?.addEventListener("durationchange", () => {
           console.log("Duration:", videoRef.current?.duration);
         });
-
-        // Mute the video if the method is available
-        if (videoRef.current && typeof videoRef.current.muted !== "undefined") {
-          videoRef.current.muted = true;
-        }
       });
     }
   }, [videoUrl]);
