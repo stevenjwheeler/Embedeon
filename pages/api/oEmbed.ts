@@ -32,7 +32,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const origin = urlObj.origin;
 
     // Get the actual video URL
-    const videoUrl = `${process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://example.com'}/storage/v1/object/public/videos/${userid}/${videoid}`;
+    const videoUrl = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/videos/${userid}/${videoid}`;
     
     // Create direct HTML5 video embed instead of iframe
     // TODO: Make this dynamic based on video metadata
