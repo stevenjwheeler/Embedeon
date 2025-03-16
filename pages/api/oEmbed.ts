@@ -43,7 +43,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const playerUrl = `https://embedeon.oasislab.co.uk/video/${userid}/${videoid}?referrer=${encodeURIComponent(referrer as string)}`;
 
     // Generate the HTML for the video player
-    const videoHtml = `<iframe src="${playerUrl}" width="1920" height="1080" frameborder="0" allowfullscreen allow="autoplay; fullscreen"></iframe>`;
+    const videoHtml = `<iframe src="${playerUrl}" width="1920" height="1080" frameborder="0" allowfullscreen allow="fullscreen"></iframe>`;
 
     // Build the oEmbed response with video-specific fields
     const response = {
