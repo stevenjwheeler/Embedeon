@@ -49,13 +49,13 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     // Build the oEmbed response with video-specific fields
     const response = {
       version: "1.0",
-      type: "video", // Explicitly set type to video
+      type: "video",
       provider_name: "Embedeon",
       provider_url: origin,
       title: "Embedeon Video Player",
       author_name: "Embedeon",
       author_url: origin,
-      is_plus: "1", // Tell Embedly this is premium content
+      is_plus: "1",
       html: videoHtml,
       width: maxWidth,
       height: maxHeight,

@@ -71,12 +71,41 @@ export default function VideoPage({ initialUserid, initialVideoid }: VideoPagePr
   // Get a more descriptive title
   const videoTitle = `Embedeon Video Player`;
 
+  // Create JSON-LD schema for VideoObject
+  const videoSchemaData = {
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    "name": videoTitle,
+    "description": "Video hosted on Embedeon",
+    "thumbnailUrl": `${origin || 'https://embedeon.oasislab.co.uk'}/api/thumbnail/${params.userid}/${params.videoid}`,
+    "uploadDate": new Date().toISOString(),
+    "contentUrl": videoUrl,
+    "embedUrl": playerUrl,
+    "width": videoWidth,
+    "height": videoHeight,
+    "duration": "PT0M30S", // Placeholder duration, adjust if known
+    "publisher": {
+      "@type": "Organization",
+      "name": "Embedeon",
+      "logo": {
+        "@type": "ImageObject",
+        "url": `${origin || 'https://embedeon.oasislab.co.uk'}/logo.png`
+      }
+    }
+  };
+
   return (
     <>
       <Head>
         <title>{videoTitle}</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="description" content="Video hosted on Embedeon" />
+
+        {/* JSON-LD Schema for VideoObject */}
+        <script 
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(videoSchemaData) }}
+        />
         
         {/* CRITICAL: Explicit meta tags to fix Embedly provider name issue */}
         <meta name="generator" content="Embedeon" />
@@ -86,6 +115,10 @@ export default function VideoPage({ initialUserid, initialVideoid }: VideoPagePr
         <meta name="embedlyProvider" content="Embedeon" /> 
         <meta name="embedly:provider" content="Embedeon" />
         <meta name="embedly:provider-name" content="Embedeon" />
+
+        {/* MOST CRITICAL: Add explicit type flag for Embedly */}
+        <meta name="medium" content="video" />
+        <meta name="embedly:type" content="video" />
 
         {/* CRITICAL: Add video_src meta tag for Embedly */}
         {videoUrl && <meta name="video_src" content={videoUrl} />}
@@ -120,7 +153,7 @@ export default function VideoPage({ initialUserid, initialVideoid }: VideoPagePr
         <meta property="og:url" content={pageUrl} />
         
         {/* CRITICAL: Set og:type to video explicitly */}
-        <meta property="og:type" content="video" />
+        <meta property="og:type" content="video.other" />
         
         {/* Video-specific Open Graph tags */}
         {videoUrl && <meta property="og:video" content={videoUrl} />}
@@ -159,7 +192,14 @@ export default function VideoPage({ initialUserid, initialVideoid }: VideoPagePr
             style={{ maxWidth: '100%', maxHeight: '100vh' }}
             src={videoUrl}
             data-embedly="true" // Add this attribute to help Embedly understand it's a video
-          />
+            data-content-type="video/mp4" // Explicit content type declaration
+            data-medium="video" // Another hint that this is a video
+            itemScope
+            itemType="https://schema.org/VideoObject"
+          >
+            <meta itemProp="contentUrl" content={videoUrl} />
+            <meta itemProp="name" content={videoTitle} />
+          </video>
         ) : (
           <div style={{ color: 'white', fontSize: '18px' }}>Loading video...</div>
         )}
