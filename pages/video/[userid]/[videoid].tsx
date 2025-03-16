@@ -1,16 +1,17 @@
 import { useRouter } from "next/router";
 import Head from "next/head";
 import { useEffect, useRef, useState } from "react";
+import Script from "next/script";
 
 interface VideoPageProps {
   initialUserid?: string | null;
   initialVideoid?: string | null;
 }
 
-export default function VideoPage({
+const VideoPage = ({
   initialUserid,
   initialVideoid,
-}: VideoPageProps) {
+}: VideoPageProps) => {
   const router = useRouter();
   const { userid: routerUserid, videoid: routerVideoid } = router.query;
   const [videoUrl, setVideoUrl] = useState("");
@@ -30,6 +31,40 @@ export default function VideoPage({
       setVideoUrl(url);
     }
   }, [routerUserid, routerVideoid, initialUserid, initialVideoid]);
+
+  useEffect(() => {
+    if (videoRef.current) {
+      import("player.js").then((playerjs) => {
+        if (videoRef.current) {
+          const adapter = new playerjs.HTML5Adapter(videoRef.current);
+          adapter.ready();
+        }
+
+        // Add event listeners after the adapter is ready
+        videoRef.current?.addEventListener("play", () => {
+          console.log("play");
+        });
+        videoRef.current?.addEventListener("pause", () => {
+          console.log("pause");
+        });
+        videoRef.current?.addEventListener("ended", () => {
+          console.log("ended");
+        });
+        videoRef.current?.addEventListener("timeupdate", () => {
+          console.log("Current time:", videoRef.current?.currentTime);
+        });
+
+        videoRef.current?.addEventListener("durationchange", () => {
+          console.log("Duration:", videoRef.current?.duration);
+        });
+
+        // Mute the video if the method is available
+        if (videoRef.current && typeof videoRef.current.muted !== "undefined") {
+          videoRef.current.muted = true;
+        }
+      });
+    }
+  }, [videoUrl]);
 
   const extractFromPath = () => {
     if (typeof window !== "undefined") {
@@ -100,6 +135,10 @@ export default function VideoPage({
           title="Embedeon Player oEmbed"
         />
       </Head>
+      <Script
+        src="//cdn.embed.ly/player-0.1.0.min.js"
+        strategy="afterInteractive"
+      />
       <div
         style={{
           background: "black",
@@ -130,7 +169,7 @@ export default function VideoPage({
       </div>
     </>
   );
-}
+};
 
 // Add getServerSideProps to handle server-side rendering with query params
 import { GetServerSidePropsContext } from "next";
@@ -145,3 +184,5 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
     },
   };
 }
+
+export default VideoPage;
