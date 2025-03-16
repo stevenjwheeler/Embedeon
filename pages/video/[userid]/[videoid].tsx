@@ -36,14 +36,18 @@ export default function VideoPage({
   const sendMessage = (event: string, value?: string | number | boolean | undefined) => {
     if (typeof window === 'undefined') return;
     
-    // CRITICAL FIX: Player.js expects raw objects, not JSON strings
-    const message: { event: string; value?: string | number | boolean } = { event: event };
+    // CRITICAL FORMAT FIX: Player.js expects {name: event} not {event: event}
+    interface Message {
+      name: string;
+      value?: string | number | boolean;
+    }
+
+    const message: Message = { name: event };
     if (value !== undefined) {
       message.value = value;
     }
     
     console.log('Sending message to parent:', message);
-    // Send as a raw object, not a JSON string
     window.parent.postMessage(message, '*');
   };
 
@@ -70,11 +74,13 @@ export default function VideoPage({
       
       console.log('Received message:', data);
       
-      if (!data.method || !videoRef.current) return;
+      // Check for method in both formats
+      const method = data.method || data.value;
+      if (!method || !videoRef.current) return;
 
       // Handle Player.js methods
-      console.log('Processing Player.js method:', data.method);
-      switch (data.method) {
+      console.log('Processing Player.js method:', method);
+      switch (method) {
         case 'play':
           videoRef.current.play().catch(e => console.error('Play failed:', e));
           break;
