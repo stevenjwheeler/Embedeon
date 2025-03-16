@@ -1,7 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
-  const { url } = req.query;
+  const { url, referrer } = req.query;
   const format = req.query.format || 'json';
 
   if (!url || typeof url !== 'string') {
@@ -39,8 +39,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       });
     }
 
-    // Use the video page URL
-    const playerUrl = `https://embedeon.oasislab.co.uk/video/${userid}/${videoid}`;
+    // Use the video page URL and include the referrer parameter
+    const playerUrl = `https://embedeon.oasislab.co.uk/video/${userid}/${videoid}?referrer=${encodeURIComponent(referrer as string)}`;
 
     // Generate the HTML for the video player
     const videoHtml = `<iframe src="${playerUrl}" width="1920" height="1080" frameborder="0" allowfullscreen allow="autoplay; fullscreen"></iframe>`;
