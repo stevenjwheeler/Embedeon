@@ -15,9 +15,6 @@ export default function VideoPage({
   const { userid: routerUserid, videoid: routerVideoid } = router.query;
   const [videoUrl, setVideoUrl] = useState("");
   const [origin, setOrigin] = useState("");
-  const [videoWidth, setVideoWidth] = useState(1280);
-  const [videoHeight, setVideoHeight] = useState(720);
-  const [videoType, setVideoType] = useState("video/mp4");
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -30,11 +27,6 @@ export default function VideoPage({
     if (currentUserid && currentVideoid) {
       const url = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/videos/${currentUserid}/${currentVideoid}`;
       setVideoUrl(url);
-
-      // For now, use hardcoded dimensions. In the future, detect from video metadata
-      setVideoWidth(1280);
-      setVideoHeight(720);
-      setVideoType("video/mp4");
     }
   }, [routerUserid, routerVideoid, initialUserid, initialVideoid]);
 
@@ -67,11 +59,8 @@ export default function VideoPage({
           params.userid
         }/${params.videoid}`;
 
-  // Build the oEmbed URLs dynamically
+  // Build the oEmbed URL dynamically
   const oEmbedUrl = `${origin}/api/oEmbed?url=${encodeURIComponent(pageUrl)}`;
-  const playerUrl = `${origin}/video/${
-    params.userid
-  }/${params.videoid}`;
 
   const videoTitle = `Embedeon Video Player`;
 
@@ -81,23 +70,6 @@ export default function VideoPage({
         <title>{videoTitle}</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="description" content="Video hosted on Embedeon" />
-
-        {/* CRITICAL: Explicit meta tags to fix Embedly provider name issue */}
-        <meta name="generator" content="Embedeon" />
-        <meta name="application-name" content="Embedeon" />
-        <meta name="provider" content="Embedeon" />
-        <meta name="service-name" content="Embedeon" />
-        <meta name="embedlyProvider" content="Embedeon" />
-        <meta name="embedly:provider" content="Embedeon" />
-        <meta name="embedly:provider-name" content="Embedeon" />
-
-        {/* MOST CRITICAL: Add explicit type flag for Embedly */}
-        <meta name="medium" content="video" />
-        <meta name="embedly:type" content="video" />
-
-        {/* CRITICAL: Add video_src meta tag for Embedly */}
-        {videoUrl && <meta name="video_src" content={videoUrl} />}
-        {videoUrl && <meta property="og:video:src" content={videoUrl} />}
 
         {/* Standard oEmbed discovery link - Make this the FIRST link tag for highest priority */}
         <link
@@ -116,41 +88,17 @@ export default function VideoPage({
         />
         <link
           rel="alternate"
+          type="application/xml+oembed"
+          href={`${oEmbedUrl}&format=xml`}
+          title="Embedeon Player oEmbed"
+        />
+        <link
+          rel="alternate"
           type="text/xml+oembed"
           href={`${oEmbedUrl}&format=xml`}
           title="Embedeon Player oEmbed"
         />
-
-        {/* Open Graph standard tags */}
-        <meta property="og:site_name" content="Embedeon" />
-        <meta property="og:title" content={videoTitle} />
-        <meta property="og:description" content="Video hosted on Embedeon" />
-        <meta property="og:url" content={pageUrl} />
-
-        {/* CRITICAL: Set og:type to video explicitly */}
-        <meta property="og:type" content="video.other" />
-
-        {/* Video-specific Open Graph tags */}
-        {videoUrl && <meta property="og:video" content={videoUrl} />}
-        {videoUrl && <meta property="og:video:url" content={videoUrl} />}
-        {videoUrl && <meta property="og:video:secure_url" content={videoUrl} />}
-        <meta property="og:video:type" content={videoType} />
-        <meta property="og:video:width" content={videoWidth.toString()} />
-        <meta property="og:video:height" content={videoHeight.toString()} />
-
-        {/* Additional OG properties for the player */}
-        <meta property="og:video:player" content={playerUrl} />
-
-        {/* Twitter Card tags */}
-        <meta name="twitter:card" content="player" />
-        <meta name="twitter:site" content="Embedeon" />
-        <meta name="twitter:title" content={videoTitle} />
-        <meta name="twitter:description" content="Video hosted on Embedeon" />
-        <meta name="twitter:player" content={playerUrl} />
-        <meta name="twitter:player:width" content={videoWidth.toString()} />
-        <meta name="twitter:player:height" content={videoHeight.toString()} />
-        {videoUrl && <meta name="twitter:player:stream" content={videoUrl} />}
-        <meta name="twitter:player:stream:content_type" content={videoType} />
+        
       </Head>
       <div
         style={{
