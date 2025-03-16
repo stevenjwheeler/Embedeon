@@ -156,10 +156,6 @@ export default function VideoPage({
       </Head>
       <div
         style={{
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-          minHeight: "100vh",
           background: "black",
         }}
       >
@@ -167,7 +163,6 @@ export default function VideoPage({
           controls
           autoPlay
           playsInline
-          style={{ maxWidth: "100%", maxHeight: "100vh" }}
           src={videoUrl}
         >
           <meta itemProp="contentUrl" content={videoUrl} />
