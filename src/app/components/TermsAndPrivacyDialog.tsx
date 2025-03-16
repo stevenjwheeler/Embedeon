@@ -123,9 +123,9 @@ const TermsAndPrivacyDialog = ({
                   <br />- <b>Follows embed site TOS:</b> The terms of service of the
                   platform (e.g. Patreon) where the embed is shared to must allow for
                   the sharing of adult content and all rules related to such content
-                  must be followed, including age restrictions and content guidelines. */}
+                  must be followed, including age restrictions and content guidelines.
                   <br />
-                  <br />
+                  <br /> */}
                   <b>5. Termination</b>
                   <br />
                   We reserve the right to investigate and take appropriate
