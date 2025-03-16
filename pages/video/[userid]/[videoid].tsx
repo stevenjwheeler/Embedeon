@@ -52,10 +52,10 @@ export default function VideoPage({
       : { userid: currentUserid, videoid: currentVideoid };
 
   // Get the full page URL
-  const pageUrl = `${origin}/video/${params.userid}/${params.videoid}`;
+  const videoInfo = `${params.userid}/${params.videoid}`;
 
   // Build the oEmbed URL dynamically
-  const oEmbedUrl = `${origin}/api/oEmbed?url=${encodeURIComponent(pageUrl)}`;
+  const oEmbedUrl = `${origin}/api/oEmbed?url=${encodeURIComponent(videoInfo)}`;
 
   const videoTitle = `Embedeon Video Player`;
 

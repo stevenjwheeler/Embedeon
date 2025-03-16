@@ -9,16 +9,27 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   }
 
   try {
-    // Extract userid and videoid from the URL
-    const urlObj = new URL(url);
-    const pathParts = urlObj.pathname.split('/');
     let videoid = '';
     let userid = '';
 
-    // Make sure we have enough path parts
-    if (pathParts.length >= 4) {
-      videoid = pathParts[pathParts.length - 1];
-      userid = pathParts[pathParts.length - 2];
+    // Check if the URL is a full URL or just userid/videoid format
+    if (url.startsWith('http')) {
+      // Handle full URL format (for external services)
+      const urlObj = new URL(url);
+      const pathParts = urlObj.pathname.split('/');
+      
+      // Make sure we have enough path parts
+      if (pathParts.length >= 4) {
+        videoid = pathParts[pathParts.length - 1];
+        userid = pathParts[pathParts.length - 2];
+      }
+    } else {
+      // Handle simple userid/videoid format
+      const parts = url.split('/');
+      if (parts.length === 2) {
+        userid = parts[0];
+        videoid = parts[1];
+      }
     }
 
     // Return error if we couldn't extract the IDs
@@ -27,9 +38,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         error: 'Could not extract userid and videoid from URL'
       });
     }
-
-    // Get the origin from the request URL
-    const origin = urlObj.origin;
 
     // Get the actual video URL
     const videoUrl = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/videos/${userid}/${videoid}`;
@@ -42,7 +50,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       version: "1.0",
       type: "video",
       provider_name: "Embedeon",
-      provider_url: origin,
+      provider_url: "https://embedeon.oasislab.co.uk",
       title: "Embedeon Video Player",
       html: videoHtml,
       width: 1920,
