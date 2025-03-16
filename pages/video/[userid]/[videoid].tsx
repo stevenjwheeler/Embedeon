@@ -87,6 +87,10 @@ export default function VideoPage({ initialUserid, initialVideoid }: VideoPagePr
         <meta name="embedly:provider" content="Embedeon" />
         <meta name="embedly:provider-name" content="Embedeon" />
 
+        {/* CRITICAL: Add video_src meta tag for Embedly */}
+        {videoUrl && <meta name="video_src" content={videoUrl} />}
+        {videoUrl && <meta property="og:video:src" content={videoUrl} />}
+
         {/* Standard oEmbed discovery link - Make this the FIRST link tag for highest priority */}
         <link
           rel="alternate"
