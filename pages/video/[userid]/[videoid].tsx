@@ -50,6 +50,12 @@ const VideoPage = ({
         videoRef.current?.addEventListener("ended", () => {
           console.log("ended");
         });
+        videoRef.current?.addEventListener("seeked", () => {
+          console.log("seeked");
+        });
+        videoRef.current?.addEventListener("volumechange", () => {
+          console.log("volumechange");
+        });
         videoRef.current?.addEventListener("timeupdate", () => {
           console.log("Current time:", videoRef.current?.currentTime);
         });
