@@ -69,7 +69,7 @@ export default function VideoPage({ initialUserid, initialVideoid }: VideoPagePr
   const playerUrl = `${origin || 'https://embedeon.oasislab.co.uk'}/video/${params.userid}/${params.videoid}`;
   
   // Get a more descriptive title
-  const videoTitle = `Embedeon Video Player - ${typeof params.videoid === 'string' ? params.videoid.substring(0, 8) : 'Video'}`;
+  const videoTitle = `Embedeon Video Player`;
 
   return (
     <>
@@ -78,28 +78,35 @@ export default function VideoPage({ initialUserid, initialVideoid }: VideoPagePr
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="description" content="Video hosted on Embedeon" />
         
-        {/* Special meta tag for Embedly to force provider name */}
-        <meta name="embedlyProvider" content="Embedeon" />
+        {/* CRITICAL: Explicit meta tags to fix Embedly provider name issue */}
+        <meta name="generator" content="Embedeon" />
+        <meta name="application-name" content="Embedeon" />
+        <meta name="provider" content="Embedeon" />
+        <meta name="service-name" content="Embedeon" />
+        <meta name="embedlyProvider" content="Embedeon" /> 
         <meta name="embedly:provider" content="Embedeon" />
+        <meta name="embedly:provider-name" content="Embedeon" />
 
-        {/* Standard oEmbed discovery links */}
+        {/* Standard oEmbed discovery link - Make this the FIRST link tag for highest priority */}
         <link
           rel="alternate"
           type="application/json+oembed"
           href={oEmbedUrl}
-          title="Video Player oEmbed"
+          title="Embedeon Player oEmbed"
         />
+        
+        {/* Other formats can come after */}
         <link
           rel="alternate" 
           type="text/json+oembed"
           href={oEmbedUrl}
-          title="Video Player oEmbed"
+          title="Embedeon Player oEmbed"
         />
         <link
           rel="alternate"
           type="text/xml+oembed"
           href={`${oEmbedUrl}&format=xml`}
-          title="Video Player oEmbed"
+          title="Embedeon Player oEmbed"
         />
 
         {/* Open Graph standard tags */}
@@ -108,8 +115,8 @@ export default function VideoPage({ initialUserid, initialVideoid }: VideoPagePr
         <meta property="og:description" content="Video hosted on Embedeon" />
         <meta property="og:url" content={pageUrl} />
         
-        {/* Try explicit video type */}
-        <meta property="og:type" content="video" />
+        {/* Try the most generic video type - Embedly seems to be misinterpreting */}
+        <meta property="og:type" content="video.other" />
         
         {/* Video-specific Open Graph tags */}
         {videoUrl && <meta property="og:video" content={videoUrl} />}
@@ -124,7 +131,7 @@ export default function VideoPage({ initialUserid, initialVideoid }: VideoPagePr
 
         {/* Twitter Card tags */}
         <meta name="twitter:card" content="player" />
-        <meta name="twitter:site" content="@Embedeon" />
+        <meta name="twitter:site" content="Embedeon" />
         <meta name="twitter:title" content={videoTitle} />
         <meta name="twitter:description" content="Video hosted on Embedeon" />
         <meta name="twitter:player" content={playerUrl} />
