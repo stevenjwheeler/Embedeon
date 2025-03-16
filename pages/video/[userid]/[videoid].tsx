@@ -139,6 +139,7 @@ const VideoPage = ({
             src={videoUrl}
             controls
             playsInline
+            autoPlay
             style={{
               maxWidth: "100%",
               maxHeight: "100%",

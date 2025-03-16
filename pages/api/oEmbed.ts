@@ -51,7 +51,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       type: "video",
       provider_name: "Embedeon",
       provider_url: "https://embedeon.oasislab.co.uk",
-      title: "Embedeon Video Player",
+      title: "Embedeon Video oEmbed",
       html: videoHtml,
       width: 1920,
       height: 1080,
