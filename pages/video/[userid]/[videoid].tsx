@@ -77,8 +77,12 @@ export default function VideoPage({ initialUserid, initialVideoid }: VideoPagePr
         <title>{videoTitle}</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="description" content="Video hosted on Embedeon" />
+        
+        {/* Special meta tag for Embedly to force provider name */}
+        <meta name="embedlyProvider" content="Embedeon" />
+        <meta name="embedly:provider" content="Embedeon" />
 
-        {/* oEmbed discovery link */}
+        {/* Standard oEmbed discovery links */}
         <link
           rel="alternate"
           type="application/json+oembed"
@@ -104,8 +108,8 @@ export default function VideoPage({ initialUserid, initialVideoid }: VideoPagePr
         <meta property="og:description" content="Video hosted on Embedeon" />
         <meta property="og:url" content={pageUrl} />
         
-        {/* Try both video and video.other for type */}
-        <meta property="og:type" content="video.other" />
+        {/* Try explicit video type */}
+        <meta property="og:type" content="video" />
         
         {/* Video-specific Open Graph tags */}
         {videoUrl && <meta property="og:video" content={videoUrl} />}
