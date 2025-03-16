@@ -110,11 +110,7 @@ export default function VideoPage({
           width: "100vw",
         }}
       >
-        <video controls autoPlay playsInline src={videoUrl} style={{ width: "100%" }}>
-          <source src={videoUrl} type="video/mp4" />
-          <meta itemProp="contentUrl" content={videoUrl} />
-          <meta itemProp="name" content={videoTitle} />
-        </video>
+        <iframe src={videoUrl} width="1920" height="1080" allowFullScreen></iframe>
       </div>
     </>
   );
