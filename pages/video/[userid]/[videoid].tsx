@@ -1,6 +1,6 @@
 import { useRouter } from "next/router";
 import Head from "next/head";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 interface VideoPageProps {
   initialUserid?: string | null;
@@ -15,6 +15,7 @@ export default function VideoPage({
   const { userid: routerUserid, videoid: routerVideoid } = router.query;
   const [videoUrl, setVideoUrl] = useState("");
   const [origin, setOrigin] = useState("");
+  const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -29,6 +30,94 @@ export default function VideoPage({
       setVideoUrl(url);
     }
   }, [routerUserid, routerVideoid, initialUserid, initialVideoid]);
+
+  const sendMessage = (event: string, value?: string | number | boolean | undefined) => {
+    if (typeof window === 'undefined') return;
+    
+    window.parent.postMessage(
+      JSON.stringify({
+        event: event,
+        value: value
+      }), 
+      '*'
+    );
+  };
+
+  // Add Player.js API support
+  useEffect(() => {
+    const setupPlayerJSAPI = () => {
+      // Only run on client
+      if (typeof window === 'undefined' || !videoRef.current) return;
+
+      // Listen for messages from the parent page
+      window.addEventListener('message', (event) => {
+        let data;
+        try {
+          data = JSON.parse(event.data);
+        } catch {
+          // Not JSON, ignore
+          return;
+        }
+
+        if (!data.method || !videoRef.current) return;
+
+        // Handle Player.js methods
+        switch (data.method) {
+          case 'play':
+            videoRef.current.play();
+            break;
+          case 'pause':
+            videoRef.current.pause();
+            break;
+          case 'getDuration':
+            sendMessage('duration', videoRef.current.duration);
+            break;
+          case 'getCurrentTime':
+            sendMessage('currentTime', videoRef.current.currentTime);
+            break;
+          case 'seekTo':
+            if (data.value !== undefined) {
+              videoRef.current.currentTime = data.value;
+            }
+            break;
+          case 'mute':
+            videoRef.current.muted = true;
+            break;
+          case 'unmute':
+            videoRef.current.muted = false;
+            break;
+          case 'getVolume':
+            sendMessage('volume', videoRef.current.volume);
+            break;
+          case 'setVolume':
+            if (data.value !== undefined) {
+              videoRef.current.volume = data.value;
+            }
+            break;
+        }
+      });
+
+      // Setup video event listeners to report back to parent
+      const video = videoRef.current;
+      video.addEventListener('play', () => sendMessage('play'));
+      video.addEventListener('pause', () => sendMessage('pause'));
+      video.addEventListener('ended', () => sendMessage('ended'));
+      video.addEventListener('timeupdate', () => {
+        // Don't send too many events - throttle them
+        if (video.currentTime % 1 < 0.1) { // Roughly every second
+          sendMessage('timeupdate', video.currentTime);
+        }
+      });
+
+      // Let parent know we're ready
+      sendMessage('ready');
+    };
+
+    // Set up Player.js when video URL is available
+    if (videoUrl) {
+      setupPlayerJSAPI();
+    }
+  }, [videoUrl]);
 
   const extractFromPath = () => {
     if (typeof window !== "undefined") {
@@ -62,6 +151,7 @@ export default function VideoPage({
   return (
     <>
       <Head>
+        <title>{videoTitle}</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="description" content="Video hosted on Embedeon" />
 
@@ -106,14 +196,31 @@ export default function VideoPage({
           alignItems: "center",
           height: "100vh",
           width: "100vw",
+          margin: 0,
+          padding: 0,
+          overflow: "hidden"
         }}
       >
-        <iframe
-          src={videoUrl}
-          width="1920"
-          height="1080"
-          allowFullScreen
-        ></iframe>
+        {videoUrl && (
+          <video
+            ref={videoRef}
+            src={videoUrl}
+            controls
+            autoPlay
+            playsInline
+            style={{
+              maxWidth: "100%",
+              maxHeight: "100%",
+              width: "100%",
+              height: "100%"
+            }}
+            onLoadedMetadata={() => {
+              if (videoRef.current) {
+                sendMessage('duration', videoRef.current.duration);
+              }
+            }}
+          />
+        )}
       </div>
     </>
   );
