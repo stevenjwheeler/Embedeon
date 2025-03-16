@@ -57,14 +57,18 @@ export default function VideoPage({
   // Build the oEmbed URL dynamically
   const oEmbedUrl = `${origin}/api/oEmbed?url=${encodeURIComponent(videoInfo)}`;
 
-  const videoTitle = `Embedeon Video Player`;
+  const videoTitle = `Embedeon Video`;
 
   return (
     <>
       <Head>
-        <title>{videoTitle}</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="description" content="Video hosted on Embedeon" />
+
+        <meta name="provider" content="Embedeon" />
+        <meta name="provider_url" content="https://embedeon.oasislab.co.uk" />
+        <meta name="title" content={videoTitle} />
+        <meta name="type" content="video" />
 
         {/* Standard oEmbed discovery link - Make this the FIRST link tag for highest priority */}
         <link
