@@ -52,12 +52,7 @@ export default function VideoPage({
       : { userid: currentUserid, videoid: currentVideoid };
 
   // Get the full page URL
-  const pageUrl =
-    typeof window !== "undefined"
-      ? window.location.href
-      : `${origin}/video/${
-          params.userid
-        }/${params.videoid}`;
+  const pageUrl = `${origin}/video/${params.userid}/${params.videoid}`;
 
   // Build the oEmbed URL dynamically
   const oEmbedUrl = `${origin}/api/oEmbed?url=${encodeURIComponent(pageUrl)}`;
@@ -98,7 +93,6 @@ export default function VideoPage({
           href={`${oEmbedUrl}&format=xml`}
           title="Embedeon Player oEmbed"
         />
-        
       </Head>
       <div
         style={{
@@ -110,7 +104,12 @@ export default function VideoPage({
           width: "100vw",
         }}
       >
-        <iframe src={videoUrl} width="1920" height="1080" allowFullScreen></iframe>
+        <iframe
+          src={videoUrl}
+          width="1920"
+          height="1080"
+          allowFullScreen
+        ></iframe>
       </div>
     </>
   );
