@@ -17,6 +17,7 @@ export default function VideoPage({
   const [origin, setOrigin] = useState("");
   const videoRef = useRef<HTMLVideoElement>(null);
   const playerReadyRef = useRef(false);
+  const listenerAddedRef = useRef(false);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -35,103 +36,155 @@ export default function VideoPage({
   const sendMessage = (event: string, value?: string | number | boolean | undefined) => {
     if (typeof window === 'undefined') return;
     
-    // Make sure we're using the exact format Player.js expects
+    // CRITICAL FIX: Player.js expects raw objects, not JSON strings
     const message: { event: string; value?: string | number | boolean } = { event: event };
     if (value !== undefined) {
-      message['value'] = value;
+      message.value = value;
     }
     
     console.log('Sending message to parent:', message);
-    window.parent.postMessage(JSON.stringify(message), '*');
+    // Send as a raw object, not a JSON string
+    window.parent.postMessage(message, '*');
   };
 
-  // Add Player.js API support
+  // Setup message listener only once
   useEffect(() => {
-    // Only run on client
-    if (typeof window === 'undefined') return;
+    // Skip if already set up or not in browser
+    if (listenerAddedRef.current || typeof window === 'undefined') return;
     
-    // Add special debugging for ready event
-    console.log('Setting up Player.js API');
+    console.log('Setting up Player.js message listener');
     
-    const setupPlayerJSAPI = () => {
-      if (!videoRef.current) return;
-      console.log('Video element is ready');
-
-      // Listen for messages from the parent page
-      window.addEventListener('message', (event) => {
-        let data;
+    // Listen for messages from the parent page
+    const messageHandler = (event: MessageEvent) => {
+      let data = event.data;
+      
+      // Handle both raw objects and JSON strings (for compatibility)
+      if (typeof data === 'string') {
         try {
-          data = JSON.parse(event.data);
-          console.log('Received message:', data);
+          data = JSON.parse(data);
         } catch {
-          // Not JSON, ignore
+          // Not valid JSON, ignore
           return;
         }
-
-        if (!data.method || !videoRef.current) return;
-
-        // Handle Player.js methods
-        console.log('Processing Player.js method:', data.method);
-        switch (data.method) {
-          case 'play':
-            videoRef.current.play().catch(e => console.error('Play failed:', e));
-            break;
-          case 'pause':
-            videoRef.current.pause();
-            break;
-          case 'getDuration':
-            sendMessage('duration', videoRef.current.duration);
-            break;
-          case 'getCurrentTime':
-            sendMessage('currentTime', videoRef.current.currentTime);
-            break;
-          case 'seekTo':
-          case 'setCurrentTime': // Support both method names
-            if (data.value !== undefined) {
-              videoRef.current.currentTime = data.value;
-            }
-            break;
-          case 'mute':
-            videoRef.current.muted = true;
-            break;
-          case 'unmute':
-            videoRef.current.muted = false;
-            break;
-          case 'getVolume':
-            sendMessage('volume', videoRef.current.volume);
-            break;
-          case 'setVolume':
-            if (data.value !== undefined) {
-              videoRef.current.volume = data.value;
-            }
-            break;
-        }
-      });
-
-      // Setup video event listeners to report back to parent
-      const video = videoRef.current;
-      video.addEventListener('play', () => sendMessage('play'));
-      video.addEventListener('pause', () => sendMessage('pause'));
-      video.addEventListener('ended', () => sendMessage('ended'));
-      video.addEventListener('timeupdate', () => {
-        // Don't send too many events - throttle them
-        if (video.currentTime % 1 < 0.1) { // Roughly every second
-          sendMessage('timeupdate', video.currentTime);
-        }
-      });
+      }
       
-      // Make sure to send ready event after a small delay
-      // This ensures the parent page has time to
-      setTimeout(() => {
+      console.log('Received message:', data);
+      
+      if (!data.method || !videoRef.current) return;
+
+      // Handle Player.js methods
+      console.log('Processing Player.js method:', data.method);
+      switch (data.method) {
+        case 'play':
+          videoRef.current.play().catch(e => console.error('Play failed:', e));
+          break;
+        case 'pause':
+          videoRef.current.pause();
+          break;
+        case 'getPaused':
+          sendMessage('paused', videoRef.current.paused);
+          break;
+        case 'getDuration':
+          sendMessage('duration', videoRef.current.duration);
+          break;
+        case 'getCurrentTime':
+          sendMessage('currentTime', videoRef.current.currentTime);
+          break;
+        case 'seekTo':
+        case 'setCurrentTime':
+          if (data.value !== undefined) {
+            videoRef.current.currentTime = data.value;
+          }
+          break;
+        case 'mute':
+          videoRef.current.muted = true;
+          break;
+        case 'unmute':
+          videoRef.current.muted = false;
+          break;
+        case 'getMuted':
+          sendMessage('muted', videoRef.current.muted);
+          break;
+        case 'getVolume':
+          sendMessage('volume', videoRef.current.volume);
+          break;
+        case 'setVolume':
+          if (data.value !== undefined) {
+            videoRef.current.volume = data.value;
+          }
+          break;
+      }
+    };
+    
+    window.addEventListener('message', messageHandler);
+    listenerAddedRef.current = true;
+    
+    // Clean up
+    return () => {
+      window.removeEventListener('message', messageHandler);
+      listenerAddedRef.current = false;
+    };
+  }, []);
+
+  // Set up video event listeners when video is available
+  useEffect(() => {
+    if (!videoRef.current || !videoUrl) return;
+    
+    console.log('Setting up video event listeners');
+    
+    const video = videoRef.current;
+    
+    // Setup video event listeners
+    const playHandler = () => sendMessage('play');
+    const pauseHandler = () => sendMessage('pause');
+    const endedHandler = () => sendMessage('ended');
+    const timeupdateHandler = () => {
+      // Throttle timeupdate events to reduce overhead
+      if (video.currentTime % 1 < 0.1) { // About every second
+        sendMessage('timeupdate', video.currentTime);
+      }
+    };
+    const loadedMetadataHandler = () => {
+      // Send duration when metadata is loaded
+      sendMessage('duration', video.duration);
+      
+      // Send ready event when video is ready to play
+      if (!playerReadyRef.current) {
+        console.log('Sending ready event');
         sendMessage('ready');
         playerReadyRef.current = true;
-      }, 100);
+      }
     };
-
-    // Set up Player.js when video URL is available
-    if (videoUrl) {
-      setupPlayerJSAPI();
+    
+    video.addEventListener('play', playHandler);
+    video.addEventListener('pause', pauseHandler);
+    video.addEventListener('ended', endedHandler);
+    video.addEventListener('timeupdate', timeupdateHandler);
+    video.addEventListener('loadedmetadata', loadedMetadataHandler);
+    
+    // If metadata is already loaded, send ready now
+    if (video.readyState >= 1 && !playerReadyRef.current) {
+      loadedMetadataHandler();
     }
+    
+    // Failsafe: send ready after a timeout if not sent yet
+    const readyTimeout = setTimeout(() => {
+      if (!playerReadyRef.current) {
+        console.log('Sending delayed ready event (failsafe)');
+        sendMessage('ready');
+        playerReadyRef.current = true;
+      }
+    }, 500);
+    
+    return () => {
+      // Clean up all event listeners
+      video.removeEventListener('play', playHandler);
+      video.removeEventListener('pause', pauseHandler);
+      video.removeEventListener('ended', endedHandler);
+      video.removeEventListener('timeupdate', timeupdateHandler);
+      video.removeEventListener('loadedmetadata', loadedMetadataHandler);
+      clearTimeout(readyTimeout);
+    };
   }, [videoUrl]);
 
   const extractFromPath = () => {
@@ -221,18 +274,12 @@ export default function VideoPage({
             ref={videoRef}
             src={videoUrl}
             controls
-            autoPlay
             playsInline
             style={{
               maxWidth: "100%",
               maxHeight: "100%",
               width: "100%",
               height: "100%"
-            }}
-            onLoadedMetadata={() => {
-              if (videoRef.current) {
-                sendMessage('duration', videoRef.current.duration);
-              }
             }}
           />
         )}
