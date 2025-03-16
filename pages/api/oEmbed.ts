@@ -34,12 +34,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     // Get the actual video URL
     const videoUrl = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/videos/${userid}/${videoid}`;
     
-    // Create direct HTML5 video embed instead of iframe
-    // TODO: Make this dynamic based on video metadata
-    const videoHtml = `<video width="1920" height="1080" controls>
-      <source src="${videoUrl}" type="video/mp4">
-      Your browser does not support the video tag.
-    </video>`;
+    // Generate the HTML for the video player
+    const videoHtml = `<iframe src="${videoUrl}" width="1920" height="1080" frameborder="0" allowfullscreen></iframe>`;
 
     // Build the oEmbed response with video-specific fields
     const response = {
@@ -48,14 +44,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       provider_name: "Embedeon",
       provider_url: origin,
       title: "Embedeon Video Player",
-      author_name: "Embedeon",
-      author_url: origin,
-      is_plus: "1",
       html: videoHtml,
       width: 1920,
       height: 1080,
-      media_type: "video/mp4",
-      cache_age: 86400
     };
 
     // Set CORS headers
