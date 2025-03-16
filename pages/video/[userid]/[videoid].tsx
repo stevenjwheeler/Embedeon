@@ -157,14 +157,15 @@ export default function VideoPage({
       <div
         style={{
           background: "black",
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          height: "100vh",
+          width: "100vw",
         }}
       >
-        <video
-          controls
-          autoPlay
-          playsInline
-          src={videoUrl}
-        >
+        <video controls autoPlay playsInline src={videoUrl} style={{ width: "100%" }}>
+          <source src={videoUrl} type="video/mp4" />
           <meta itemProp="contentUrl" content={videoUrl} />
           <meta itemProp="name" content={videoTitle} />
         </video>
