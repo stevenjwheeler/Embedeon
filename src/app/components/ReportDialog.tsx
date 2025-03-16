@@ -19,7 +19,6 @@ import {
   Textarea,
   Text,
   Link,
-  Alert,
 } from "@chakra-ui/react";
 import { useForm } from "react-hook-form";
 import { toaster } from "@/components/ui/toaster";
@@ -164,7 +163,7 @@ const ReportEmbedDialog = ({
               </Button>
             </VStack>
           </Box>
-          <Alert.Root
+          {/* <Alert.Root
             status="warning"
             variant="subtle"
             size="sm"
@@ -180,7 +179,7 @@ const ReportEmbedDialog = ({
                 Terms of Service
               </Link>{"."} Please only report content that violates our policies or is otherwise immoral.
             </Alert.Title>
-          </Alert.Root>
+          </Alert.Root> */}
         </DialogBody>
       </DialogContent>
     </DialogRoot>

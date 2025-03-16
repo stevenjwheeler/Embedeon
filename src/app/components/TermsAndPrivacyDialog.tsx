@@ -83,6 +83,12 @@ const TermsAndPrivacyDialog = ({
                   <br />- <b>Illegal Activities:</b> Engaging in unlawful
                   activities, including uploading, posting, or sharing content
                   that is illegal, harmful, threatening, abusive or otherwise questionable.
+                  <br />- <b>Adult Content:</b> Uploading, posting, or sharing
+                  adult content.
+                  <br />- <b>Harassment:</b> Harassing, bullying, or
+                  threatening other users.
+                  <br />- <b>Fraudulent Activities:</b> Engaging in fraudulent
+                  activities, including phishing, scamming, or impersonation.
                   <br />- <b>Intellectual Property Infringement:</b> Violating
                   the copyright, trademark, or other intellectual property
                   rights of others.
@@ -100,7 +106,7 @@ const TermsAndPrivacyDialog = ({
                   data of other users without their explicit consent.
                   <br />
                   <br />
-                  <b>5. Adult Content</b>
+                  {/* <b>5. Adult Content</b>
                   <br />
                   Embedeon allows the uploading and embedding of adult content, 
                   provided that they follow these rules:
@@ -117,10 +123,10 @@ const TermsAndPrivacyDialog = ({
                   <br />- <b>Follows embed site TOS:</b> The terms of service of the
                   platform (e.g. Patreon) where the embed is shared to must allow for
                   the sharing of adult content and all rules related to such content
-                  must be followed, including age restrictions and content guidelines.
+                  must be followed, including age restrictions and content guidelines. */}
                   <br />
                   <br />
-                  <b>6. Termination</b>
+                  <b>5. Termination</b>
                   <br />
                   We reserve the right to investigate and take appropriate
                   action against any violations of this agreement. Such action
@@ -139,7 +145,7 @@ const TermsAndPrivacyDialog = ({
                   other users, us, or third parties.
                   <br />
                   <br />
-                  <b>7. Modifications to Service</b>
+                  <b>6. Modifications to Service</b>
                   <br />
                   We reserve the right to modify or discontinue, temporarily or
                   permanently, the service (or any part thereof) with or without
@@ -148,7 +154,7 @@ const TermsAndPrivacyDialog = ({
                   suspension, or discontinuance of the service.
                   <br />
                   <br />
-                  <b>8. Disclaimer of Warranties</b>
+                  <b>7. Disclaimer of Warranties</b>
                   <br />
                   You expressly understand and agree that your use of the
                   service is at your sole risk. The service is provided on an
@@ -156,7 +162,7 @@ const TermsAndPrivacyDialog = ({
                   all warranties of any kind, whether express or implied.
                   <br />
                   <br />
-                  <b>9. Limitation of Liability</b>
+                  <b>8. Limitation of Liability</b>
                   <br />
                   You expressly understand and agree that Embedeon (and by
                   extension, OasisLab) shall not be liable for any direct,
@@ -168,14 +174,14 @@ const TermsAndPrivacyDialog = ({
                   service.
                   <br />
                   <br />
-                  <b>10. Governing Law</b>
+                  <b>9. Governing Law</b>
                   <br />
                   These Terms of Service shall be governed by and construed in
                   accordance with the laws of the jurisdiction in which Embedeon
                   operates, without regard to its conflict of law provisions.
                   <br />
                   <br />
-                  <b>11. Contact Information</b>
+                  <b>10. Contact Information</b>
                   <br />
                   If you have any questions about these Terms of Service, please
                   contact us at support@oasislab.com.
