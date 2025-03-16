@@ -1,9 +1,10 @@
 import { toaster } from "@/components/ui/toaster";
 import { Video } from "@/app/utils/types";
-import { supabase } from './supabase';
+import { supabase, supabaseServer } from './supabase';
+import * as tus from 'tus-js-client';
+import { getMetadata } from 'video-metadata-thumbnails';
 
 const NEXT_PUBLIC_SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
-import * as tus from 'tus-js-client';
 
 /**
  * Fetches the current user's videos from Supabase
@@ -96,6 +97,9 @@ export const uploadVideo = async (
     const randomName = crypto.randomUUID();
     const filePath = `${user.id}/${randomName}`;
     
+    // Store the file type (MIME type)
+    const fileType = file.type;
+    
     // Initialize progress to 0
     if (onProgress) onProgress(0);
     
@@ -175,8 +179,12 @@ export const uploadVideo = async (
     
     // Wait for the upload to complete and get the file URL
     const fileUrl = await uploadPromise;
-    
-    // Insert metadata into database
+
+    // Extract video metadata (width and height)
+    const metadata = await getMetadata(file);
+    const { width, height } = metadata;
+
+    // Insert metadata into database with file_type added
     const { error: insertError } = await supabase
       .from('uploads')
       .insert({
@@ -184,7 +192,10 @@ export const uploadVideo = async (
         original_name: originalName,
         generated_name: randomName,
         file_url: fileUrl,
-        upload_date: new Date().toISOString()
+        upload_date: new Date().toISOString(),
+        width,
+        height,
+        mime: fileType,
       });
       
     if (insertError) {
@@ -278,4 +289,35 @@ export const deleteVideo = async (videoId: string, onSuccess?: () => void) => {
     return false;
   }
   return true;
+};
+
+/**
+ * Fetches video metadata from Supabase
+ * @param userid The user ID
+ * @param videoid The video ID (generated name)
+ * @returns An object containing width and height of the video
+ */
+export const fetchVideoMetadata = async (userid: string, videoid: string) => {
+  try {
+    const { data: videoMetadata, error } = await supabaseServer
+      .from('uploads')
+      .select('width, height')
+      .eq('user_id', userid)
+      .eq('generated_name', videoid)
+      .single();
+
+    if (error) {
+      console.log('Error fetching video metadata:', error);
+      throw new Error('Could not fetch video metadata');
+    }
+
+    if (!videoMetadata) {
+      console.log('No video metadata found for:', { userid, videoid });
+      throw new Error('No video metadata found');
+    }
+    return videoMetadata;
+  } catch (error) {
+    console.error('Error fetching video metadata:', error);
+    throw error;
+  }
 };
