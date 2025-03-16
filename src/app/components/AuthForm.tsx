@@ -195,7 +195,7 @@ const AuthForm = ({
           >
             <Alert.Indicator />
             <Alert.Title>
-              Signups are temporarily disabled while we work on the app. Please check back later.
+              Forgot password is currently disabled due to an issue with our email provider. It will be re-enabled as soon as possible.
             </Alert.Title>
           </Alert.Root>
       </VStack>
