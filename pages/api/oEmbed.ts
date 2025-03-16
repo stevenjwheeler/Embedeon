@@ -12,8 +12,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     // Extract userid and videoid from the URL
     const urlObj = new URL(url);
     const pathParts = urlObj.pathname.split('/');
-
-    // Assuming URL format is /video/[userid]/[videoid]
     let videoid = '';
     let userid = '';
 
@@ -33,15 +31,12 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     // Get the origin from the request URL
     const origin = urlObj.origin;
 
-    // Extract dimensions
-    const maxWidth = parseInt(req.query.maxwidth as string) || 1280;
-    const maxHeight = parseInt(req.query.maxheight as string) || 720;
-
     // Get the actual video URL
     const videoUrl = `${process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://example.com'}/storage/v1/object/public/videos/${userid}/${videoid}`;
     
     // Create direct HTML5 video embed instead of iframe
-    const videoHtml = `<video width="${maxWidth}" height="${maxHeight}" controls>
+    // TODO: Make this dynamic based on video metadata
+    const videoHtml = `<video width="1920" height="1080" controls>
       <source src="${videoUrl}" type="video/mp4">
       Your browser does not support the video tag.
     </video>`;
@@ -57,9 +52,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       author_url: origin,
       is_plus: "1",
       html: videoHtml,
-      width: maxWidth,
-      height: maxHeight,
-      media_type: "video/mp4", // Add explicit media type
+      width: 1920,
+      height: 1080,
+      media_type: "video/mp4",
       cache_age: 86400
     };
 
@@ -78,7 +73,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       let xml = '<?xml version="1.0" encoding="utf-8"?><oembed>';
       for (const [key, value] of Object.entries(response)) {
         if (key === 'html') {
-          // Special handling for HTML to ensure proper XML escaping
           xml += `<${key}>${escapeXml(value as string)}</${key}>`;
         } else if (value !== null && value !== undefined) {
           xml += `<${key}>${value}</${key}>`;
@@ -87,12 +81,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       xml += '</oembed>';
       return res.send(xml);
     } else {
-      // Set content type for JSON response
       res.setHeader('Content-Type', 'application/json+oembed');
-      
-      // Log the response for debugging
       console.log("oEmbed response:", JSON.stringify(response));
-      
       return res.json(response);
     }
   } catch (error) {
