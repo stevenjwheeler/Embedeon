@@ -16,6 +16,7 @@ export default function VideoPage({
   const [videoUrl, setVideoUrl] = useState("");
   const [origin, setOrigin] = useState("");
   const videoRef = useRef<HTMLVideoElement>(null);
+  const playerReadyRef = useRef(false);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -34,26 +35,34 @@ export default function VideoPage({
   const sendMessage = (event: string, value?: string | number | boolean | undefined) => {
     if (typeof window === 'undefined') return;
     
-    window.parent.postMessage(
-      JSON.stringify({
-        event: event,
-        value: value
-      }), 
-      '*'
-    );
+    // Make sure we're using the exact format Player.js expects
+    const message: { event: string; value?: string | number | boolean } = { event: event };
+    if (value !== undefined) {
+      message['value'] = value;
+    }
+    
+    console.log('Sending message to parent:', message);
+    window.parent.postMessage(JSON.stringify(message), '*');
   };
 
   // Add Player.js API support
   useEffect(() => {
+    // Only run on client
+    if (typeof window === 'undefined') return;
+    
+    // Add special debugging for ready event
+    console.log('Setting up Player.js API');
+    
     const setupPlayerJSAPI = () => {
-      // Only run on client
-      if (typeof window === 'undefined' || !videoRef.current) return;
+      if (!videoRef.current) return;
+      console.log('Video element is ready');
 
       // Listen for messages from the parent page
       window.addEventListener('message', (event) => {
         let data;
         try {
           data = JSON.parse(event.data);
+          console.log('Received message:', data);
         } catch {
           // Not JSON, ignore
           return;
@@ -62,9 +71,10 @@ export default function VideoPage({
         if (!data.method || !videoRef.current) return;
 
         // Handle Player.js methods
+        console.log('Processing Player.js method:', data.method);
         switch (data.method) {
           case 'play':
-            videoRef.current.play();
+            videoRef.current.play().catch(e => console.error('Play failed:', e));
             break;
           case 'pause':
             videoRef.current.pause();
@@ -76,6 +86,7 @@ export default function VideoPage({
             sendMessage('currentTime', videoRef.current.currentTime);
             break;
           case 'seekTo':
+          case 'setCurrentTime': // Support both method names
             if (data.value !== undefined) {
               videoRef.current.currentTime = data.value;
             }
@@ -108,9 +119,13 @@ export default function VideoPage({
           sendMessage('timeupdate', video.currentTime);
         }
       });
-
-      // Let parent know we're ready
-      sendMessage('ready');
+      
+      // Make sure to send ready event after a small delay
+      // This ensures the parent page has time to
+      setTimeout(() => {
+        sendMessage('ready');
+        playerReadyRef.current = true;
+      }, 100);
     };
 
     // Set up Player.js when video URL is available
