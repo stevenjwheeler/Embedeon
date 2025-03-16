@@ -133,19 +133,6 @@ const VideoPage = ({
         src="//cdn.embed.ly/player-0.1.0.min.js"
         strategy="afterInteractive"
       />
-      <div
-        style={{
-          background: "black",
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-          height: "100vh",
-          width: "100vw",
-          margin: 0,
-          padding: 0,
-          overflow: "hidden"
-        }}
-      >
         {videoUrl && (
           <video
             ref={videoRef}
@@ -160,7 +147,6 @@ const VideoPage = ({
             }}
           />
         )}
-      </div>
     </>
   );
 };
