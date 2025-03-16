@@ -63,15 +63,13 @@ export default function VideoPage({
   const pageUrl =
     typeof window !== "undefined"
       ? window.location.href
-      : `${origin || "https://embedeon.oasislab.co.uk"}/video/${
+      : `${origin}/video/${
           params.userid
         }/${params.videoid}`;
 
   // Build the oEmbed URLs dynamically
-  const oEmbedUrl = `${
-    origin || "https://embedeon.oasislab.co.uk"
-  }/api/oEmbed?url=${encodeURIComponent(pageUrl)}`;
-  const playerUrl = `${origin || "https://embedeon.oasislab.co.uk"}/video/${
+  const oEmbedUrl = `${origin}/api/oEmbed?url=${encodeURIComponent(pageUrl)}`;
+  const playerUrl = `${origin}/video/${
     params.userid
   }/${params.videoid}`;
 
