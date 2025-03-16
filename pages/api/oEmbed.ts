@@ -26,9 +26,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     // Return error if we couldn't extract the IDs
     if (!userid || !videoid) {
       return res.status(400).json({
-        error: 'Could not extract userid and videoid from URL',
-        url: url,
-        pathParts: pathParts
+        error: 'Could not extract userid and videoid from URL'
       });
     }
 
@@ -39,25 +37,30 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const maxWidth = parseInt(req.query.maxwidth as string) || 1280;
     const maxHeight = parseInt(req.query.maxheight as string) || 720;
 
-    // Explicitly build the player URL - this is important!
-    const playerUrl = `${origin}/video/${userid}/${videoid}`;
+    // Get the actual video URL
+    const videoUrl = `${process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://example.com'}/storage/v1/object/public/videos/${userid}/${videoid}`;
     
-    // Use a minimal iframe HTML to maximize compatibility
-    const iframeHtml = `<iframe src="${playerUrl}" width="${maxWidth}" height="${maxHeight}" frameborder="0" allowfullscreen></iframe>`;
+    // Create direct HTML5 video embed instead of iframe
+    const videoHtml = `<video width="${maxWidth}" height="${maxHeight}" controls>
+      <source src="${videoUrl}" type="video/mp4">
+      Your browser does not support the video tag.
+    </video>`;
 
-    console.log("Generated iframe HTML:", iframeHtml);
-
-    // Build the oEmbed response
+    // Build the oEmbed response with video-specific fields
     const response = {
-      version: '1.0',
-      type: 'video',
-      provider_name: 'Embedeon', // Make sure this matches what Patreon expects
+      version: "1.0",
+      type: "video", // Explicitly set type to video
+      provider_name: "Embedeon",
       provider_url: origin,
-      title: `Embedeon Video Player - ${videoid.substring(0, 8)}`,
-      html: iframeHtml, // Make sure the iframe HTML is valid
+      title: "Embedeon Video Player",
+      author_name: "Embedeon",
+      author_url: origin,
+      is_plus: "1", // Tell Embedly this is premium content
+      html: videoHtml,
       width: maxWidth,
-      height: maxHeight, 
-      author_name: 'Embedeon'
+      height: maxHeight,
+      media_type: "video/mp4", // Add explicit media type
+      cache_age: 86400
     };
 
     // Set CORS headers
@@ -65,8 +68,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 
-    // Set cache control - shorter for debugging
-    res.setHeader('Cache-Control', 'public, max-age=60');
+    // Set cache control - no caching during debugging
+    res.setHeader('Cache-Control', 'no-cache, must-revalidate');
+    res.setHeader('Pragma', 'no-cache');
 
     if (format === 'xml') {
       // Convert to XML
@@ -83,20 +87,19 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       xml += '</oembed>';
       return res.send(xml);
     } else {
-      // Critical: Set the correct content type that Embedly expects
+      // Set content type for JSON response
       res.setHeader('Content-Type', 'application/json+oembed');
-
-      // Log the final response for debugging
-      console.log("Final oEmbed response:", JSON.stringify(response));
-
+      
+      // Log the response for debugging
+      console.log("oEmbed response:", JSON.stringify(response));
+      
       return res.json(response);
     }
   } catch (error) {
     console.error('Error processing oEmbed request:', error);
     return res.status(500).json({
       error: 'Internal server error',
-      message: (error as Error).message,
-      stack: process.env.NODE_ENV === 'development' ? (error as Error).stack : undefined
+      message: (error as Error).message
     });
   }
 }

@@ -119,8 +119,8 @@ export default function VideoPage({ initialUserid, initialVideoid }: VideoPagePr
         <meta property="og:description" content="Video hosted on Embedeon" />
         <meta property="og:url" content={pageUrl} />
         
-        {/* Try the most generic video type - Embedly seems to be misinterpreting */}
-        <meta property="og:type" content="video.other" />
+        {/* CRITICAL: Set og:type to video explicitly */}
+        <meta property="og:type" content="video" />
         
         {/* Video-specific Open Graph tags */}
         {videoUrl && <meta property="og:video" content={videoUrl} />}
@@ -158,6 +158,7 @@ export default function VideoPage({ initialUserid, initialVideoid }: VideoPagePr
             playsInline
             style={{ maxWidth: '100%', maxHeight: '100vh' }}
             src={videoUrl}
+            data-embedly="true" // Add this attribute to help Embedly understand it's a video
           />
         ) : (
           <div style={{ color: 'white', fontSize: '18px' }}>Loading video...</div>
