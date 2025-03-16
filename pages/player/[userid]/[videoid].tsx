@@ -1,21 +1,20 @@
-import { useRouter } from "next/router"; // Add this import
+import { useRouter } from "next/router";
 import { useEffect, useRef, useState } from "react";
 import Head from "next/head";
 
 export default function PlayerPage() {
-  const router = useRouter(); // Add this line
-  const { userid, videoid } = router.query; // Get parameters from URL
-  const [videoUrl, setVideoUrl] = useState(""); // Change to use setter
+  const router = useRouter();
+  const { userid, videoid } = router.query;
+  const [videoUrl, setVideoUrl] = useState("");
   const videoRef = useRef<HTMLVideoElement>(null);
 
   // Add this effect to update videoUrl when parameters change
   useEffect(() => {
     if (userid && videoid && typeof userid === 'string' && typeof videoid === 'string') {
-      // Build the video URL using the parameters
       const url = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/videos/${userid}/${videoid}`;
       setVideoUrl(url);
     }
-  }, [userid, videoid]); // Re-run when parameters change
+  }, [userid, videoid]);
 
   const sendMessage = (event: string, value?: string | number | boolean | undefined) => {
     if (typeof window === 'undefined') return;

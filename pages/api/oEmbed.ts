@@ -40,7 +40,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     }
 
     // Use the player page URL instead of direct video URL
-    const playerUrl = `${origin || 'https://embedeon.oasislab.co.uk'}/player/${userid}/${videoid}`;
+    const playerUrl = `https://embedeon.oasislab.co.uk/player/${userid}/${videoid}`;
 
     // Generate the HTML for the video player
     const videoHtml = `<iframe src="${playerUrl}" width="1920" height="1080" frameborder="0" allowfullscreen allow="autoplay; fullscreen"></iframe>`;
