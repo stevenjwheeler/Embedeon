@@ -39,11 +39,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       });
     }
 
-    // Get the actual video URL
-    const videoUrl = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/videos/${userid}/${videoid}`;
-    
+    // Use the player page URL instead of direct video URL
+    const playerUrl = `${origin || 'https://embedeon.oasislab.co.uk'}/player/${userid}/${videoid}`;
+
     // Generate the HTML for the video player
-    const videoHtml = `<iframe src="${videoUrl}" width="1920" height="1080" frameborder="0" allowfullscreen></iframe>`;
+    const videoHtml = `<iframe src="${playerUrl}" width="1920" height="1080" frameborder="0" allowfullscreen allow="autoplay; fullscreen"></iframe>`;
 
     // Build the oEmbed response with video-specific fields
     const response = {
