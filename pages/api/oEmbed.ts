@@ -1,4 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
+import { fetchVideoMetadata } from '@/app/utils/videos';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   const { url, referrer } = req.query;
@@ -39,11 +40,16 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       });
     }
 
+    // Fetch video metadata using the utility function
+    const videoMetadata = await fetchVideoMetadata(userid, videoid);
+
+    const { width, height } = videoMetadata;
+
     // Use the video page URL and include the referrer parameter
     const playerUrl = `https://embedeon.oasislab.co.uk/video/${userid}/${videoid}?referrer=${encodeURIComponent(referrer as string)}`;
 
     // Generate the HTML for the video player
-    const videoHtml = `<iframe src="${playerUrl}" width="1920" height="1080" frameborder="0" allowfullscreen allow="fullscreen"></iframe>`;
+    const videoHtml = `<iframe src="${playerUrl}" width="${width}" height="${height}" frameborder="0" allowfullscreen allow="fullscreen"></iframe>`;
 
     // Build the oEmbed response with video-specific fields
     const response = {
@@ -53,8 +59,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       provider_url: "https://embedeon.oasislab.co.uk",
       title: "Embedeon Video oEmbed",
       html: videoHtml,
-      width: 1920,
-      height: 1080,
+      width,
+      height,
     };
 
     // Set CORS headers
