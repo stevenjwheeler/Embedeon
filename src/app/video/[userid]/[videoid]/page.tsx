@@ -3,6 +3,7 @@
 import { useParams, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import Script from "next/script";
+import MetadataUpdater from "./metadataUpdater";
 
 export default function VideoPage() {
   const params = useParams();
@@ -10,28 +11,36 @@ export default function VideoPage() {
   const userid = params.userid as string;
   const videoid = params.videoid as string;
   const referrer = searchParams.get('referrer');
-  
+
   const [videoUrl, setVideoUrl] = useState("");
   const videoRef = useRef<HTMLVideoElement>(null);
+  const [metadata, setMetadata] = useState({
+    title: 'Video Player - Embedeon',
+    description: 'Video hosted on Embedeon',
+    oEmbedUrl: '',
+  });
 
   useEffect(() => {
     if (userid && videoid) {
       const url = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/videos/${userid}/${videoid}`;
       setVideoUrl(url);
+
+      // Build the oEmbed URL
+      const oEmbedUrl = `https://embedeon.oasislab.co.uk/api/oEmbed?url=${encodeURIComponent(`${userid}/${videoid}`)}${referrer ? `&referrer=${encodeURIComponent(referrer)}` : ''}`;
+
+      setMetadata({
+        title: `Video Player - Embedeon`,
+        description: 'Video hosted on Embedeon',
+        oEmbedUrl: oEmbedUrl,
+      });
     }
-  }, [userid, videoid]);
+  }, [userid, videoid, referrer]);
 
   useEffect(() => {
     if (videoRef.current) {
       import("player.js").then((playerjs) => {
         if (videoRef.current) {
           const adapter = new playerjs.HTML5Adapter(videoRef.current);
-          
-          // If there's a referrer, you can include it in the player's context
-          if (referrer) {
-            adapter.setReferrer(referrer);  // Note: Check if your player.js adapter supports this
-          }
-          
           adapter.ready();
         }
 
@@ -63,6 +72,12 @@ export default function VideoPage() {
 
   return (
     <>
+      <MetadataUpdater
+        title={metadata.title}
+        description={metadata.description}
+        videoUrl={videoUrl}
+        oEmbedUrl={metadata.oEmbedUrl}
+      />
       <Script
         src="//cdn.embed.ly/player-0.1.0.min.js"
         strategy="afterInteractive"

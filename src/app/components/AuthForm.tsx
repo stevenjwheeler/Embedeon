@@ -195,7 +195,7 @@ const AuthForm = ({
         <HStack width="full" justify="space-between">
           {!isRegistering && (
             <Button 
-              variant="link"
+              variant="outline"
               onClick={handleForgotPassword} 
               loading={isResetProcessing}
               loadingText="Sending..."
@@ -207,7 +207,7 @@ const AuthForm = ({
           <Button 
             onClick={onToggle} 
             type="button"
-            variant="link" 
+            variant="outline" 
             size="sm"
           >
             {isRegistering
