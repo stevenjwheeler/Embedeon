@@ -71,17 +71,19 @@ const AuthForm = ({
       let success = false;
 
       if (isRegistering) {
-        success = await registerUser(data.email, data.password, onAuthSuccess);
+        success = await registerUser(data.email, data.password); // Remove onAuthSuccess
 
         if (success) {
           reset();
+          onToggle();
         }
       } else {
         success = await loginUser(data.email, data.password, onAuthSuccess);
       }
-    } catch {
+    } catch (error: unknown) { // Capture the error
+      const errorMessage = error instanceof Error ? error.message : "An unexpected error occurred";
       toaster.create({
-        title: "An unexpected error occurred",
+        title: errorMessage, // Display the error message
         type: "error",
       });
     } finally {

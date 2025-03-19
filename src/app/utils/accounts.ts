@@ -31,6 +31,9 @@ export const registerUser = async (
     const { error } = await supabase.auth.signUp({
       email,
       password,
+      options: {
+        emailRedirectTo: `${window.location.origin}/verify-email`, // Redirect after confirmation
+      },
     });
 
     if (error) {
@@ -38,7 +41,7 @@ export const registerUser = async (
     }
 
     toaster.create({
-      title: "Registration successful. You are now logged in.",
+      title: "Registration successful. Please check your email to confirm your account.",
       type: "success",
     });
     
@@ -81,6 +84,12 @@ export const loginUser = async (
       // Log them out immediately
       await supabase.auth.signOut();
       throw new Error('This account has been marked as deleted. Please register a new account.');
+    }
+    
+    // Check if email is confirmed
+    if (!data.user?.email_confirmed_at) {
+      await supabase.auth.signOut(); // Sign out the user immediately
+      throw new Error('Please confirm your email address before logging in.');
     }
     
     if (onSuccess) onSuccess();
@@ -349,6 +358,38 @@ export const deleteUserAccount = async (setIsLoggedIn?: (isLoggedIn: boolean) =>
       title: errorMessage,
       type: "error",
     });
+    return false;
+  }
+};
+
+/**
+ * Verifies the email address using the token from the URL
+ * @param token The token from the URL
+ * @param type The type of verification (e.g., "email")
+ * @param email The email address to verify
+ * @returns True if the verification was successful, false otherwise
+ */
+export const verifyEmailAddress = async (token: string, type: string, email: string): Promise<boolean> => {
+  try {
+    const { data, error } = await supabase.auth.verifyOtp({
+      token,
+      type: 'email',
+      email
+    });
+
+    if (error) {
+      console.error("Error verifying email:", error);
+      return false;
+    }
+
+    console.log("Email verified successfully:", data);
+    return true;
+  } catch (error: unknown) {
+    if (error instanceof Error) {
+      console.error("Error verifying email:", error.message);
+    } else {
+      console.error("Error verifying email:", error);
+    }
     return false;
   }
 };

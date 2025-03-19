@@ -8,7 +8,8 @@ export {
   validateResetToken,
   changeUserPassword,
   handleLogout,
-  deleteUserAccount
+  deleteUserAccount,
+  verifyEmailAddress
 } from './accounts';
 
 // Video management exports
