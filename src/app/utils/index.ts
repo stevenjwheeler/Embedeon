@@ -9,7 +9,6 @@ export {
   changeUserPassword,
   handleLogout,
   deleteUserAccount,
-  verifyEmailAddress
 } from './accounts';
 
 // Video management exports

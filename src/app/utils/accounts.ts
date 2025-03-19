@@ -31,9 +31,6 @@ export const registerUser = async (
     const { error } = await supabase.auth.signUp({
       email,
       password,
-      options: {
-        emailRedirectTo: `${window.location.origin}/verify-email`, // Redirect after confirmation
-      },
     });
 
     if (error) {
@@ -358,38 +355,6 @@ export const deleteUserAccount = async (setIsLoggedIn?: (isLoggedIn: boolean) =>
       title: errorMessage,
       type: "error",
     });
-    return false;
-  }
-};
-
-/**
- * Verifies the email address using the token from the URL
- * @param token The token from the URL
- * @param type The type of verification (e.g., "email")
- * @param email The email address to verify
- * @returns True if the verification was successful, false otherwise
- */
-export const verifyEmailAddress = async (token: string, type: string, email: string): Promise<boolean> => {
-  try {
-    const { data, error } = await supabase.auth.verifyOtp({
-      token,
-      type: 'email',
-      email
-    });
-
-    if (error) {
-      console.error("Error verifying email:", error);
-      return false;
-    }
-
-    console.log("Email verified successfully:", data);
-    return true;
-  } catch (error: unknown) {
-    if (error instanceof Error) {
-      console.error("Error verifying email:", error.message);
-    } else {
-      console.error("Error verifying email:", error);
-    }
     return false;
   }
 };
