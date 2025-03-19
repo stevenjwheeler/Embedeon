@@ -1,14 +1,18 @@
-import { Metadata } from 'next';
+import { Metadata, ResolvingMetadata } from 'next';
 
-type Props = {
+// Use the exact types that Next.js expects
+type GenerateMetadataProps = {
   params: { userid: string; videoid: string };
   searchParams: { [key: string]: string | string[] | undefined };
 };
 
 // Generate dynamic metadata based on the video
 export async function generateMetadata(
-  { params, searchParams }: Props
+  props: GenerateMetadataProps,
+  parent: ResolvingMetadata
 ): Promise<Metadata> {
+  const { params, searchParams } = props;
+  
   try {
     // First, ensure params exists
     if (!params) {
@@ -35,14 +39,24 @@ export async function generateMetadata(
                     typeof searchParams.referrer === 'string' ? 
                     searchParams.referrer : undefined;
     
+    // Get parent metadata (this demonstrates using it)
+    const parentMetadata = await parent;
+
     // Build the video and oEmbed URLs
     const videoUrl = `https://embedeon.oasislab.co.uk/video/${userid}/${videoid}${referrer ? `?referrer=${encodeURIComponent(referrer)}` : ''}`;
     const oEmbedUrl = `https://embedeon.oasislab.co.uk/api/oEmbed?url=${encodeURIComponent(`${userid}/${videoid}`)}${referrer ? `&referrer=${encodeURIComponent(referrer)}` : ''}`;
     
+    // Use parent metadata for some values, override others
     return {
+      // Merge with parent metadata
+      ...parentMetadata,
+      // Override specific fields
       title: `Video Player - Embedeon`,
       description: 'Video hosted on Embedeon',
       openGraph: {
+        // Inherit parent openGraph settings if they exist
+        ...(parentMetadata.openGraph || {}),
+        // Override specific openGraph fields
         title: `Video Player - Embedeon`,
         description: 'Video hosted on Embedeon',
         url: videoUrl,
