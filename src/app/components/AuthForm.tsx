@@ -12,7 +12,7 @@ import {
 } from "@chakra-ui/react";
 import { Field } from "@/components/ui/field";
 import { toaster } from "@/components/ui/toaster";
-import { registerUser, loginUser, resetPasswordEmail } from "../utils";
+import { registerUser, loginUser, resetPasswordEmail, resendEmailConfirmation } from "../utils";
 
 interface AuthFormProps {
   isRegistering: boolean;
@@ -39,8 +39,8 @@ const AuthForm = ({
     formState: { errors },
     watch,
     reset,
-    setError, // Add this to set errors programmatically
-    trigger, // Add this to trigger validation
+    setError,
+    trigger,
   } = useForm<FormValues>({
     defaultValues: {
       email: "",
@@ -52,6 +52,7 @@ const AuthForm = ({
   const [isProcessing, setIsProcessing] = useState(false);
   const [isResetProcessing, setIsResetProcessing] = useState(false);
   const [showVerificationMessage, setShowVerificationMessage] = useState(false);
+  const [isResending, setIsResending] = useState(false);
 
   const onSubmit = async (data: FormValues) => {
     if (isRegistering && data.password !== data.confirmPassword) {
@@ -67,17 +68,17 @@ const AuthForm = ({
     try {
       const onAuthSuccess = () => {
         setIsLoggedIn(true);
+        reset();
         fetchVideos();
       };
 
       let success = false;
 
       if (isRegistering) {
-        success = await registerUser(data.email, data.password); // Remove onAuthSuccess
+        success = await registerUser(data.email, data.password);
 
         if (success) {
-          reset();
-          setShowVerificationMessage(true); // Show the message
+          setShowVerificationMessage(true);
         }
       } else {
         success = await loginUser(data.email, data.password, onAuthSuccess);
@@ -87,7 +88,7 @@ const AuthForm = ({
       const errorMessage =
         error instanceof Error ? error.message : "An unexpected error occurred";
       toaster.create({
-        title: errorMessage, // Display the error message
+        title: errorMessage,
         type: "error",
       });
     } finally {
@@ -102,7 +103,6 @@ const AuthForm = ({
     const isEmailValid = await trigger("email");
 
     if (!isEmailValid) {
-      // If email is empty, set a specific error
       if (!email) {
         setError("email", {
           type: "manual",
@@ -123,6 +123,22 @@ const AuthForm = ({
     }
   };
 
+  const handleResendVerificationEmail = async () => {
+    setIsResending(true);
+    try {
+      const email = watch("email");
+      await resendEmailConfirmation(email);
+    } catch (error: unknown) {
+      toaster.create({
+        title: "Error resending verification email",
+        description: error instanceof Error ? error.message : "An unexpected error occurred",
+        type: "error",
+      });
+    } finally {
+      setIsResending(false);
+    }
+  };
+
   return (
     <Box
       as="form"
@@ -133,13 +149,23 @@ const AuthForm = ({
       boxShadow="inner"
     >
       {showVerificationMessage ? (
-        <Text textAlign="center" color="green.500">
-          Please click the link sent to your email to finish registration and
-          login automatically.
-          <br />
-          <br />
-          Once you have done so, you can close this window.
-        </Text>
+        <VStack gap={4}>
+          <Text textAlign="center" color="green.500">
+            Please click the link sent to your email to finish registration and
+            login automatically.
+            <br />
+            <br />
+            Once you have done so, you can close this tab.
+          </Text>
+          <Button
+            loading={isResending}
+            onClick={handleResendVerificationEmail}
+            colorScheme="blue"
+            size="sm"
+          >
+            Resend Verification Email
+          </Button>
+        </VStack>
       ) : (
         <VStack gap={4} width="full">
           <Field

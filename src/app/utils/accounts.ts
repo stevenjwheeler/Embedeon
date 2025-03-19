@@ -358,3 +358,40 @@ export const deleteUserAccount = async (setIsLoggedIn?: (isLoggedIn: boolean) =>
     return false;
   }
 };
+
+/**
+ * Resends the email confirmation to the user
+ * @param email The email address to resend the confirmation email to
+ */
+export const resendEmailConfirmation = async (email: string) => {
+  try {
+    if (!email) {
+      throw new Error('Email address is required to resend verification email.');
+    }
+
+    const { error } = await supabase.auth.resend({
+      type: 'signup',
+      email: email,
+    });
+
+    if (error) {
+      throw error;
+    }
+
+    toaster.create({
+      title: "Verification email resent",
+      description: "Please check your inbox",
+      type: "success",
+    });
+
+    return true;
+  } catch (error: unknown) {
+    const errorMessage = error instanceof Error ? error.message : 'An unexpected error occurred';
+    toaster.create({
+      title: "Error resending verification email",
+      description: errorMessage,
+      type: "error",
+    });
+    return false;
+  }
+};
