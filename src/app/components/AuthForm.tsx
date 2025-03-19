@@ -8,6 +8,7 @@ import {
   Button,
   Box,
   HStack,
+  Text, // Import Text component
 } from "@chakra-ui/react";
 import { Field } from "@/components/ui/field";
 import { toaster } from "@/components/ui/toaster";
@@ -38,8 +39,8 @@ const AuthForm = ({
     formState: { errors },
     watch,
     reset,
-    setError,  // Add this to set errors programmatically
-    trigger,    // Add this to trigger validation
+    setError, // Add this to set errors programmatically
+    trigger, // Add this to trigger validation
   } = useForm<FormValues>({
     defaultValues: {
       email: "",
@@ -50,6 +51,7 @@ const AuthForm = ({
 
   const [isProcessing, setIsProcessing] = useState(false);
   const [isResetProcessing, setIsResetProcessing] = useState(false);
+  const [showVerificationMessage, setShowVerificationMessage] = useState(false);
 
   const onSubmit = async (data: FormValues) => {
     if (isRegistering && data.password !== data.confirmPassword) {
@@ -75,13 +77,15 @@ const AuthForm = ({
 
         if (success) {
           reset();
-          onToggle();
+          setShowVerificationMessage(true); // Show the message
         }
       } else {
         success = await loginUser(data.email, data.password, onAuthSuccess);
       }
-    } catch (error: unknown) { // Capture the error
-      const errorMessage = error instanceof Error ? error.message : "An unexpected error occurred";
+    } catch (error: unknown) {
+      // Capture the error
+      const errorMessage =
+        error instanceof Error ? error.message : "An unexpected error occurred";
       toaster.create({
         title: errorMessage, // Display the error message
         type: "error",
@@ -93,24 +97,25 @@ const AuthForm = ({
 
   const handleForgotPassword = async () => {
     const email = watch("email");
-    
+
     // Validate email field before proceeding
     const isEmailValid = await trigger("email");
-    
+
     if (!isEmailValid) {
       // If email is empty, set a specific error
       if (!email) {
         setError("email", {
           type: "manual",
-          message: "Please enter your email address, then click 'Forgot password' again",
+          message:
+            "Please enter your email address, then click 'Forgot password' again",
         });
       }
       // Validation failed, don't proceed
       return;
     }
-    
+
     setIsResetProcessing(true);
-    
+
     try {
       await resetPasswordEmail(email);
     } finally {
@@ -127,97 +132,107 @@ const AuthForm = ({
       width="full"
       boxShadow="inner"
     >
-      <VStack gap={4} width="full">
-        <Field
-          label="Email"
-          invalid={!!errors.email}
-          errorText={errors.email?.message}
-        >
-          <Input
-            id="email"
-            placeholder="Your email"
-            {...register("email", {
-              required: "Email is required",
-              pattern: {
-                value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-                message: "Please enter a valid email address",
-              },
-            })}
-          />
-        </Field>
-
-        <Field
-          label="Password"
-          invalid={!!errors.password}
-          errorText={errors.password?.message}
-        >
-          <Input
-            id="password"
-            placeholder="Your password"
-            type="password"
-            {...register("password", {
-              required: "Password is required",
-              minLength: {
-                value: 8,
-                message: "Password must be at least 8 characters",
-              },
-            })}
-          />
-        </Field>
-
-        {isRegistering && (
+      {showVerificationMessage ? (
+        <Text textAlign="center" color="green.500">
+          Please click the link sent to your email to finish registration and
+          login automatically.
+          <br />
+          <br />
+          Once you have done so, you can close this window.
+        </Text>
+      ) : (
+        <VStack gap={4} width="full">
           <Field
-            label="Confirm Password"
-            invalid={!!errors.confirmPassword}
-            errorText={errors.confirmPassword?.message}
+            label="Email"
+            invalid={!!errors.email}
+            errorText={errors.email?.message}
           >
             <Input
-              id="confirmPassword"
-              placeholder="Confirm your password"
-              type="password"
-              {...register("confirmPassword", {
-                required: "Please confirm your password",
-                validate: (value) =>
-                  value === watch("password") || "Passwords do not match",
+              id="email"
+              placeholder="Your email"
+              {...register("email", {
+                required: "Email is required",
+                pattern: {
+                  value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                  message: "Please enter a valid email address",
+                },
               })}
             />
           </Field>
-        )}
 
-        <Button
-          width="full"
-          colorScheme="blue"
-          type="submit"
-          loading={isProcessing}
-          loadingText={isRegistering ? "Registering..." : "Logging in..."}
-        >
-          {isRegistering ? "Register" : "Login"}
-        </Button>
+          <Field
+            label="Password"
+            invalid={!!errors.password}
+            errorText={errors.password?.message}
+          >
+            <Input
+              id="password"
+              placeholder="Your password"
+              type="password"
+              {...register("password", {
+                required: "Password is required",
+                minLength: {
+                  value: 8,
+                  message: "Password must be at least 8 characters",
+                },
+              })}
+            />
+          </Field>
 
-        <HStack width="full" justify="space-between">
-          {!isRegistering && (
-            <Button 
+          {isRegistering && (
+            <Field
+              label="Confirm Password"
+              invalid={!!errors.confirmPassword}
+              errorText={errors.confirmPassword?.message}
+            >
+              <Input
+                id="confirmPassword"
+                placeholder="Confirm your password"
+                type="password"
+                {...register("confirmPassword", {
+                  required: "Please confirm your password",
+                  validate: (value) =>
+                    value === watch("password") || "Passwords do not match",
+                })}
+              />
+            </Field>
+          )}
+
+          <Button
+            width="full"
+            colorScheme="blue"
+            type="submit"
+            loading={isProcessing}
+            loadingText={isRegistering ? "Registering..." : "Logging in..."}
+          >
+            {isRegistering ? "Register" : "Login"}
+          </Button>
+
+          <HStack width="full" justify="space-between">
+            {!isRegistering && (
+              <Button
+                variant="outline"
+                onClick={handleForgotPassword}
+                loading={isResetProcessing}
+                loadingText="Sending..."
+                size="sm"
+              >
+                Forgot password
+              </Button>
+            )}
+            <Button
+              onClick={onToggle}
+              type="button"
               variant="outline"
-              onClick={handleForgotPassword} 
-              loading={isResetProcessing}
-              loadingText="Sending..."
               size="sm"
             >
-              Forgot password
+              {isRegistering
+                ? "Login to an existing account"
+                : "Register a new account"}
             </Button>
-          )}
-          <Button 
-            onClick={onToggle} 
-            type="button"
-            variant="outline" 
-            size="sm"
-          >
-            {isRegistering
-              ? "Login to an existing account"
-              : "Register a new account"}
-          </Button>
-        </HStack>
-      </VStack>
+          </HStack>
+        </VStack>
+      )}
     </Box>
   );
 };
