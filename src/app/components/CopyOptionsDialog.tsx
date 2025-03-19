@@ -72,6 +72,7 @@ const CopyOptionsDialog = ({
               flexDirection="row"
               alignItems="center"
               justifyContent="center"
+              mt={5}
             >
               <Alert.Indicator />
               <Alert.Title>
@@ -82,39 +83,13 @@ const CopyOptionsDialog = ({
                 inside your post instead of embedding for the time being.
               </Alert.Title>
             </Alert.Root>
-            {/* <Box>
-              <Text fontWeight="bold" mb={2} mt={4}>Patreon-friendly link</Text>
-              <Text fontSize="sm" color="gray.500" mb={3}>
-                Use this link for Patreon embedding.
-              </Text>
-              <Flex>
-                <Input
-                  value={fullURL}
-                  readOnly
-                  mr={2}
-                />
-                <Button
-                  onClick={() => {
-                    patreonLinkClipboard.copy();
-                    toaster.create({
-                      title: "Patreon-friendly link copied to clipboard",
-                    });
-                  }}
-                  disabled={!fullURL}
-                >
-                  {patreonLinkClipboard.copied ? "Copied" : "Copy"}
-                </Button>
-              </Flex>
-            </Box>
-
-            <Separator />*/}
-
             <Box>
               <Text fontWeight="bold" mb={2} mt={3}>
                 Video link
               </Text>
               <Text fontSize="sm" color="gray.500" mb={3}>
-                A link to the video on embedeon.
+                A link to the video. <br />
+                Use this link for Patreon or other services that require just the video link to embed. It supports oEmbed too!
               </Text>
               <Flex>
                 <Input value={fullURL} readOnly mr={2} />
