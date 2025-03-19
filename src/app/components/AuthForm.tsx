@@ -6,14 +6,12 @@ import {
   VStack,
   Input,
   Button,
-  Text,
   Box,
   HStack,
-  Alert,
 } from "@chakra-ui/react";
 import { Field } from "@/components/ui/field";
 import { toaster } from "@/components/ui/toaster";
-import { registerUser, loginUser } from "../utils";
+import { registerUser, loginUser, resetPasswordEmail } from "../utils";
 
 interface AuthFormProps {
   isRegistering: boolean;
@@ -40,6 +38,8 @@ const AuthForm = ({
     formState: { errors },
     watch,
     reset,
+    setError,  // Add this to set errors programmatically
+    trigger,    // Add this to trigger validation
   } = useForm<FormValues>({
     defaultValues: {
       email: "",
@@ -49,6 +49,7 @@ const AuthForm = ({
   });
 
   const [isProcessing, setIsProcessing] = useState(false);
+  const [isResetProcessing, setIsResetProcessing] = useState(false);
 
   const onSubmit = async (data: FormValues) => {
     if (isRegistering && data.password !== data.confirmPassword) {
@@ -85,6 +86,33 @@ const AuthForm = ({
       });
     } finally {
       setIsProcessing(false);
+    }
+  };
+
+  const handleForgotPassword = async () => {
+    const email = watch("email");
+    
+    // Validate email field before proceeding
+    const isEmailValid = await trigger("email");
+    
+    if (!isEmailValid) {
+      // If email is empty, set a specific error
+      if (!email) {
+        setError("email", {
+          type: "manual",
+          message: "Please enter your email address, then click 'Forgot password' again",
+        });
+      }
+      // Validation failed, don't proceed
+      return;
+    }
+    
+    setIsResetProcessing(true);
+    
+    try {
+      await resetPasswordEmail(email);
+    } finally {
+      setIsResetProcessing(false);
     }
   };
 
@@ -164,40 +192,29 @@ const AuthForm = ({
           {isRegistering ? "Register" : "Login"}
         </Button>
 
-        <HStack mt={2}>
+        <HStack width="full" justify="space-between">
           {!isRegistering && (
-            <Text fontSize="sm" color="gray.500">
-              <Button type="button" disabled={true}>
-                <VStack gap={0}>
-                  <Text mb={-2}>Forgot password</Text>
-                  <Text fontSize="xs" color="gray.400">
-                    (Currently unavailable)
-                  </Text>
-                </VStack>
-              </Button>
-            </Text>
-          )}
-          <Text fontSize="sm">
-            <Button onClick={onToggle} type="button">
-              {isRegistering
-                ? "Login to an existing account"
-                : "Register a new account"}
+            <Button 
+              variant="link"
+              onClick={handleForgotPassword} 
+              loading={isResetProcessing}
+              loadingText="Sending..."
+              size="sm"
+            >
+              Forgot password
             </Button>
-          </Text>
-        </HStack>
-          <Alert.Root
-            status="warning"
-            variant="subtle"
+          )}
+          <Button 
+            onClick={onToggle} 
+            type="button"
+            variant="link" 
             size="sm"
-            flexDirection="row"
-            alignItems="center"
-            justifyContent="center"
           >
-            <Alert.Indicator />
-            <Alert.Title>
-              Forgot password is currently disabled due to an issue with our email provider. It will be re-enabled as soon as possible.
-            </Alert.Title>
-          </Alert.Root>
+            {isRegistering
+              ? "Login to an existing account"
+              : "Register a new account"}
+          </Button>
+        </HStack>
       </VStack>
     </Box>
   );

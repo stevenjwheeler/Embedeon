@@ -100,6 +100,106 @@ export const loginUser = async (
 };
 
 /**
+ * Sends a password reset email to the specified email address
+ * @param email User's email address
+ * @returns Boolean indicating success or failure
+ */
+export const resetPasswordEmail = async (email: string) => {
+  try {
+    if (!email) {
+      throw new Error('Please enter your email address');
+    }
+    
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `https://embedeon.oasislab.co.uk/reset-password`,
+    });
+    
+    if (error) throw error;
+    
+    toaster.create({
+      title: "Password reset email sent",
+      description: "Check your email for the reset link",
+      type: "success"
+    });
+    
+    return true;
+  } catch (error: unknown) {
+    const errorMessage = error instanceof Error ? error.message : 'Failed to send reset email';
+    toaster.create({
+      title: "Error sending reset email",
+      description: errorMessage,
+      type: "error"
+    });
+    return false;
+  }
+};
+
+/**
+ * Resets the user's password with the new password from the reset form
+ * @param newPassword The new password to set
+ * @param onSuccess Optional callback function to execute on successful password reset
+ * @returns Boolean indicating success or failure
+ */
+export const completePasswordReset = async (newPassword: string, onSuccess?: () => void) => {
+  try {
+    const { error } = await supabase.auth.updateUser({
+      password: newPassword
+    });
+
+    if (error) {
+      throw error;
+    }
+
+    // Sign out from all devices
+    const { error: signOutError } = await supabase.auth.signOut({ scope: 'global' });
+    
+    if (signOutError) {
+      console.error("Error signing out after password reset:", signOutError);
+      // Continue anyway, as the password was successfully reset
+    }
+
+    toaster.create({
+      title: "Password reset successful",
+      description: "Please log in with your new password",
+      type: "success"
+    });
+    
+    if (onSuccess) onSuccess();
+    return true;
+  } catch (error: unknown) {
+    const errorMessage = error instanceof Error ? error.message : 'Failed to reset password';
+    toaster.create({
+      title: errorMessage,
+      type: "error"
+    });
+    return false;
+  }
+};
+
+/**
+ * Validates if a reset password token is valid
+ * @returns Boolean indicating if the token is valid
+ */
+export const validateResetToken = async (): Promise<boolean> => {
+  try {
+    // The token is embedded in the URL by Supabase and handled automatically
+    // We just need to check if there's a valid session
+    const { data, error } = await supabase.auth.getSession();
+    
+    if (error) {
+      console.error("Error checking session:", error);
+      return false;
+    }
+    
+    // If we have a session and access token, the reset token is valid
+    return !!data?.session;
+  } catch (error) {
+    console.error("Error in token validation:", error);
+    return false;
+  }
+};
+
+/**
  * Changes a user's password
  * @param currentPassword User's current password for verification
  * @param newPassword New password to set
