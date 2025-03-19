@@ -47,8 +47,12 @@ export async function GET(request: NextRequest) {
 
     const { width, height } = videoMetadata;
 
+    let origin = 'https://embedeon.oasislab.co.uk';
+    if (request.headers.get('host')) {
+      origin = `https://${request.headers.get('host')}`;
+    }
     // Use the video page URL and include the referrer parameter
-    const playerUrl = `https://embedeon.oasislab.co.uk/video/${userid}/${videoid}${referrer ? `?referrer=${encodeURIComponent(referrer)}` : ''}`;
+    const playerUrl = `${origin}/video/${userid}/${videoid}${referrer ? `?referrer=${encodeURIComponent(referrer)}` : ''}`;
 
     // Generate the HTML for the video player
     const videoHtml = `<iframe src="${playerUrl}" width="${width}" height="${height}" frameborder="0" allowfullscreen allow="fullscreen"></iframe>`;
@@ -58,7 +62,7 @@ export async function GET(request: NextRequest) {
       version: "1.0",
       type: "video",
       provider_name: "Embedeon",
-      provider_url: "https://embedeon.oasislab.co.uk",
+      provider_url: origin,
       title: "Embedeon Video oEmbed",
       html: videoHtml,
       width,

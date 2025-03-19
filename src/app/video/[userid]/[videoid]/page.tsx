@@ -25,8 +25,9 @@ export default function VideoPage() {
       const url = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/videos/${userid}/${videoid}`;
       setVideoUrl(url);
 
+      const origin = window.location.origin;
       // Build the oEmbed URL
-      const oEmbedUrl = `https://embedeon.oasislab.co.uk/api/oEmbed?url=${encodeURIComponent(`${userid}/${videoid}`)}${referrer ? `&referrer=${encodeURIComponent(referrer)}` : ''}`;
+      const oEmbedUrl = `${origin}/api/oEmbed?url=${encodeURIComponent(`${userid}/${videoid}`)}${referrer ? `&referrer=${encodeURIComponent(referrer)}` : ''}`;
 
       setMetadata({
         title: `Video Player - Embedeon`,
