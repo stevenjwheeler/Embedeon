@@ -160,7 +160,7 @@ export const completePasswordReset = async (newPassword: string, onSuccess?: () 
 
     toaster.create({
       title: "Password reset successful",
-      description: "Please log in with your new password",
+      description: "Redirecting to login page...",
       type: "success"
     });
     

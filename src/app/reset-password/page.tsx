@@ -66,7 +66,6 @@ export default function ResetPassword() {
 
     try {
       await completePasswordReset(data.password, () => {
-        // Redirect to homepage after a short delay
         setTimeout(() => {
           router.push("/");
         }, 2000);
