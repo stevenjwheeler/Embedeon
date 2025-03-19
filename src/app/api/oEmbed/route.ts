@@ -1,12 +1,14 @@
-import type { NextApiRequest, NextApiResponse } from 'next';
+import { NextRequest, NextResponse } from 'next/server';
 import { fetchVideoMetadata } from '@/app/utils/videos';
 
-export default async function handler(req: NextApiRequest, res: NextApiResponse) {
-  const { url, referrer } = req.query;
-  const format = req.query.format || 'json';
+export async function GET(request: NextRequest) {
+  const searchParams = request.nextUrl.searchParams;
+  const url = searchParams.get('url');
+  const referrer = searchParams.get('referrer');
+  const format = searchParams.get('format') || 'json';
 
-  if (!url || typeof url !== 'string') {
-    return res.status(400).json({ error: 'Missing URL parameter' });
+  if (!url) {
+    return NextResponse.json({ error: 'Missing URL parameter' }, { status: 400 });
   }
 
   try {
@@ -35,9 +37,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     // Return error if we couldn't extract the IDs
     if (!userid || !videoid) {
-      return res.status(400).json({
+      return NextResponse.json({
         error: 'Could not extract userid and videoid from URL'
-      });
+      }, { status: 400 });
     }
 
     // Fetch video metadata using the utility function
@@ -46,7 +48,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const { width, height } = videoMetadata;
 
     // Use the video page URL and include the referrer parameter
-    const playerUrl = `https://embedeon.oasislab.co.uk/video/${userid}/${videoid}?referrer=${encodeURIComponent(referrer as string)}`;
+    const playerUrl = `https://embedeon.oasislab.co.uk/video/${userid}/${videoid}${referrer ? `?referrer=${encodeURIComponent(referrer)}` : ''}`;
 
     // Generate the HTML for the video player
     const videoHtml = `<iframe src="${playerUrl}" width="${width}" height="${height}" frameborder="0" allowfullscreen allow="fullscreen"></iframe>`;
@@ -63,18 +65,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       height,
     };
 
-    // Set CORS headers
-    res.setHeader('Access-Control-Allow-Origin', '*');
-    res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-
-    // Set cache control - no caching during debugging
-    res.setHeader('Cache-Control', 'no-cache, must-revalidate');
-    res.setHeader('Pragma', 'no-cache');
-
     if (format === 'xml') {
       // Convert to XML
-      res.setHeader('Content-Type', 'text/xml+oembed');
       let xml = '<?xml version="1.0" encoding="utf-8"?><oembed>';
       for (const [key, value] of Object.entries(response)) {
         if (key === 'html') {
@@ -84,18 +76,37 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         }
       }
       xml += '</oembed>';
-      return res.send(xml);
+      
+      return new NextResponse(xml, { 
+        headers: {
+          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Allow-Methods': 'GET, OPTIONS',
+          'Access-Control-Allow-Headers': 'Content-Type',
+          'Cache-Control': 'no-cache, must-revalidate',
+          'Pragma': 'no-cache',
+          'Content-Type': 'text/xml; charset=utf-8'
+        } 
+      });
     } else {
-      res.setHeader('Content-Type', 'application/json+oembed');
-      console.log("oEmbed response:", JSON.stringify(response));
-      return res.json(response);
+      // For JSON response, use explicit headers
+      const jsonResponse = JSON.stringify(response);
+      return new NextResponse(jsonResponse, { 
+        headers: {
+          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Allow-Methods': 'GET, OPTIONS',
+          'Access-Control-Allow-Headers': 'Content-Type',
+          'Cache-Control': 'no-cache, must-revalidate',
+          'Pragma': 'no-cache',
+          'Content-Type': 'application/json; charset=utf-8'
+        } 
+      });
     }
   } catch (error) {
     console.error('Error processing oEmbed request:', error);
-    return res.status(500).json({
+    return NextResponse.json({
       error: 'Internal server error',
       message: (error as Error).message
-    });
+    }, { status: 500 });
   }
 }
 

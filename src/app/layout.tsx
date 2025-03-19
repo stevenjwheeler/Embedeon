@@ -43,13 +43,9 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
-        {/* Additional global meta tags for Embedly */}
         <meta name="author" content="Embedeon" />
         <meta name="provider" content="Embedeon" />
         <meta name="service-name" content="Embedeon" />
-        <meta name="embedlyProvider" content="Embedeon" />
-        <meta name="embedly:provider" content="Embedeon" />
-        <meta name="embedly:provider-name" content="Embedeon" />
       </head>
       <body>
         <Provider>
