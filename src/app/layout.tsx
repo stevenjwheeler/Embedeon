@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     siteName: 'Embedeon',
     type: 'website',
     title: 'Embedeon',
-    description: 'Emebedding videos made easy',
+    description: 'Embedeon is a free service that lets you upload videos and generate embeds to use in various places such as Patreon.',
   },
   icons: {
     icon: [
