@@ -58,7 +58,7 @@ const TermsAndPrivacyDialog = ({
                   <b>2. Description of Service</b>
                   <br />
                   Embedeon is a free service provided by OasisLab that allows
-                  users to upload videos and generate embeds for use primarily in posts on
+                  users to upload videos and generate embeds for use in various services, such as
                   Patreon. The service is provided &quot;as is&quot; and &quot;as available&quot;
                   without any warranties of any kind.
                   <br />
