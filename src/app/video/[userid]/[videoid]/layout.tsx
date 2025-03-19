@@ -7,11 +7,11 @@ type Props = {
 
 // Generate dynamic metadata based on the video
 export async function generateMetadata(
-  props: Props
+  { params, searchParams }: Props
 ): Promise<Metadata> {
   try {
     // First, ensure params exists
-    if (!props || !props.params) {
+    if (!params) {
       return {
         title: 'Video Player - Embedeon',
         description: 'Video hosted on Embedeon',
@@ -19,7 +19,7 @@ export async function generateMetadata(
     }
 
     // In Next.js 13.4+, params may be a promise that needs to be awaited
-    const resolvedParams = await Promise.resolve(props.params);
+    const resolvedParams = await Promise.resolve(params);
     const userid = resolvedParams.userid;
     const videoid = resolvedParams.videoid;
     
@@ -31,9 +31,9 @@ export async function generateMetadata(
     }
 
     // Safely access the referrer parameter
-    const referrer = props.searchParams && 
-                    typeof props.searchParams.referrer === 'string' ? 
-                    props.searchParams.referrer : undefined;
+    const referrer = searchParams && 
+                    typeof searchParams.referrer === 'string' ? 
+                    searchParams.referrer : undefined;
     
     // Build the video and oEmbed URLs
     const videoUrl = `https://embedeon.oasislab.co.uk/video/${userid}/${videoid}${referrer ? `?referrer=${encodeURIComponent(referrer)}` : ''}`;
