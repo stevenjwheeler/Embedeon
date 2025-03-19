@@ -14,7 +14,7 @@ const VerifyEmail = () => {
   useEffect(() => {
     const verifyEmail = async () => {
       setIsLoading(true);
-      setIsSuccess(null); // Reset success state
+      setIsSuccess(null);
 
       const token = searchParams.get("token");
       const type = searchParams.get("type");
@@ -73,7 +73,12 @@ const VerifyEmail = () => {
           <Text fontSize="xl" color="red.500">
             Email verification failed. Please try again or contact support.
           </Text>
-        ) : null}
+        ) : (
+          <>
+            <Spinner size="xl" />
+            <Text mt={4}>Verifying your email...</Text>
+          </>
+        )}
       </Box>
     </Center>
   );
