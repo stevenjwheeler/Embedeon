@@ -209,7 +209,8 @@ const HomePage = () => {
           <VStack gap={6} width="full">
             <Text fontSize="lg">
               Embedeon is a 100% free service that lets you upload videos and
-              generate embeds to use in various places such as Patreon.
+              generate embeds to use in various places across the internet such as 
+              Patreon, Reddit, or directly through HTML.
             </Text>
             <AuthForm
               isRegistering={isRegistering}

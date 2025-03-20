@@ -38,9 +38,9 @@ Embedeon is a free service that allows users to upload videos and then embed the
 | Preloading & Lazy Loading | ⏳ | Optimize loading performance for smoother playback experience |
 | Adaptive Bitrate Streaming | ⏳ | Automatically adjust quality based on viewer's connection |
 | **Analytics & Documentation** |
+| API Documentation | ✅ | Developer documentation |
 | Analytics | ⏳ | Basic view tracking |
 | Referrer Tracking | ⏳ | See which sites are embedding and driving traffic to videos |
-| API Documentation | ⏳ | Developer documentation (in progress) |
 | **Administration & Platform** |
 | Report Notifications | ⏳ | Admin notifications for new content reports |
 | Custom Domain | ⏳ | Dedicated domain name for the platform |
@@ -54,6 +54,81 @@ Embedeon is a free service that allows users to upload videos and then embed the
 - Chakra UI for component design
 - Supabase for backend (authentication, storage, database)
 - Vercel for hosting
+
+---
+
+#### API Documentation
+### Authentication API (through Supabase)
+
+| Function | Description | Parameters |
+| -------- | ----------- | ---------- |
+| `getAuthenticatedUser` | Gets current authenticated user | - |
+| `registerUser` | Registers a new user | `email`, `password`, `captchaToken`, `onSuccess?` |
+| `loginUser` | Authenticates a user | `email`, `password`, `onSuccess?` |
+| `resetPasswordEmail` | Initiates password reset | `email` |
+| `completePasswordReset` | Completes password reset | `newPassword` |
+| `validateResetToken` | Validates a password reset token | `token` |
+| `changeUserPassword` | Changes user password | `currentPassword`, `newPassword` |
+| `handleLogout` | Logs out current user | `callback?` |
+| `deleteUserAccount` | Deletes user account and data | - |
+| `resendEmailConfirmation` | Resends email verification | `email` |
+
+### Video Management API
+
+| Function | Description | Parameters |
+| -------- | ----------- | ---------- |
+| `uploadVideo` | Uploads video using TUS protocol | `file`, `onProgress`, `onSuccess`, `onError` |
+| `fetchVideos` | Retrieves user's videos | - |
+| `fetchVideoMetadata` | Gets metadata for a specific video | `userId`, `videoId` |
+| `deleteVideo` | Deletes a specific video | `videoId` |
+
+### Content Reporting API
+
+| Function | Description | Parameters |
+| -------- | ----------- | ---------- |
+| `submitReport` | Reports inappropriate content | `reportData` |
+
+### Public Endpoints
+
+| Endpoint | Method | Description | Authentication |
+| -------- | ------ | ----------- | -------------- |
+| `/api/oembed?url=:userId/:videoId` | GET | Standard oEmbed endpoint | Not Required |
+| `/video/:userId/:videoId` | GET | Public video player page | Not Required |
+
+### Integration Usage Examples
+```javascript
+// Authentication example
+import { loginUser } from "../utils/accounts";
+
+const handleLogin = async () => {
+  const success = await loginUser(email, password, () => {
+    // Success callback
+    fetchVideos();
+  });
+  
+  if (success) {
+    // Handle successful login
+  }
+};
+
+// Video upload example
+import { uploadVideo } from "../utils/videos";
+
+const handleUpload = async (file) => {
+  const upload = await uploadVideo(
+    file,
+    (progress) => setUploadProgress(progress),
+    () => {
+      // Success callback
+      fetchVideos();
+    },
+    (error) => {
+      // Error callback
+      console.error("Upload failed:", error);
+    }
+  );
+};
+```
 
 ---
 
