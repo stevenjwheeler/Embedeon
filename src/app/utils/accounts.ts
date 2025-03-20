@@ -19,18 +19,28 @@ export const getAuthenticatedUser = async () => {
  * Registers a new user with Supabase
  * @param email User's email address
  * @param password User's chosen password
+ * @param captchaToken hCaptcha token for verification
  * @param onSuccess Optional callback function to execute on successful registration
  * @returns Boolean indicating success or failure
  */
 export const registerUser = async (
   email: string, 
   password: string,
+  captchaToken: string | null,
   onSuccess?: () => void
 ) => {
   try {
+    if (!captchaToken) {
+      throw new Error('Please complete the captcha verification');
+    }
+
     const { error } = await supabase.auth.signUp({
       email,
       password,
+      options: {
+        emailRedirectTo: `${window.location.origin}/verify-email`,
+        captchaToken,
+      }
     });
 
     if (error) {

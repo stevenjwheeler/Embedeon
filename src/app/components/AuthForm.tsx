@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useForm } from "react-hook-form";
 import {
   VStack,
@@ -8,11 +8,12 @@ import {
   Button,
   Box,
   HStack,
-  Text, // Import Text component
+  Text,
 } from "@chakra-ui/react";
 import { Field } from "@/components/ui/field";
 import { toaster } from "@/components/ui/toaster";
 import { registerUser, loginUser, resetPasswordEmail, resendEmailConfirmation } from "../utils";
+import HCaptcha from '@hcaptcha/react-hcaptcha';
 
 interface AuthFormProps {
   isRegistering: boolean;
@@ -53,11 +54,22 @@ const AuthForm = ({
   const [isResetProcessing, setIsResetProcessing] = useState(false);
   const [showVerificationMessage, setShowVerificationMessage] = useState(false);
   const [isResending, setIsResending] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const captchaRef = useRef<HCaptcha>(null);
 
   const onSubmit = async (data: FormValues) => {
     if (isRegistering && data.password !== data.confirmPassword) {
       toaster.create({
         title: "Passwords do not match",
+        type: "error",
+      });
+      return;
+    }
+
+    // Check if captcha is completed when registering
+    if (isRegistering && !captchaToken) {
+      toaster.create({
+        title: "Please complete the captcha",
         type: "error",
       });
       return;
@@ -75,7 +87,8 @@ const AuthForm = ({
       let success = false;
 
       if (isRegistering) {
-        success = await registerUser(data.email, data.password);
+        // Pass captchaToken to registerUser
+        success = await registerUser(data.email, data.password, captchaToken);
 
         if (success) {
           setShowVerificationMessage(true);
@@ -93,6 +106,11 @@ const AuthForm = ({
       });
     } finally {
       setIsProcessing(false);
+      // Reset captcha after submission
+      if (isRegistering && captchaRef.current) {
+        captchaRef.current.resetCaptcha();
+        setCaptchaToken(null);
+      }
     }
   };
 
@@ -206,22 +224,44 @@ const AuthForm = ({
           </Field>
 
           {isRegistering && (
-            <Field
-              label="Confirm Password"
-              invalid={!!errors.confirmPassword}
-              errorText={errors.confirmPassword?.message}
-            >
-              <Input
-                id="confirmPassword"
-                placeholder="Confirm your password"
-                type="password"
-                {...register("confirmPassword", {
-                  required: "Please confirm your password",
-                  validate: (value) =>
-                    value === watch("password") || "Passwords do not match",
-                })}
-              />
-            </Field>
+            <>
+              <Field
+                label="Confirm Password"
+                invalid={!!errors.confirmPassword}
+                errorText={errors.confirmPassword?.message}
+              >
+                <Input
+                  id="confirmPassword"
+                  placeholder="Confirm your password"
+                  type="password"
+                  {...register("confirmPassword", {
+                    required: "Please confirm your password",
+                    validate: (value) =>
+                      value === watch("password") || "Passwords do not match",
+                  })}
+                />
+              </Field>
+              
+              <Field
+                label="Verification"
+                errorText={captchaToken ? "" : "Please complete the captcha"}
+              >
+                <HCaptcha
+                  ref={captchaRef}
+                  sitekey={process.env.NEXT_PUBLIC_HCAPTCHA_SITE_KEY || ""}
+                  onVerify={(token) => {
+                    setCaptchaToken(token);
+                  }}
+                  onExpire={() => {
+                    setCaptchaToken(null);
+                  }}
+                  onError={(err) => {
+                    console.error('hCaptcha error:', err);
+                    setCaptchaToken(null);
+                  }}
+                />
+              </Field>
+            </>
           )}
 
           <Button
