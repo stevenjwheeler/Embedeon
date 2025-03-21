@@ -6,45 +6,52 @@ Embedeon is a free service that allows users to upload videos and then embed the
 
 #### Feature list:
 
-| Feature | Status | Description |
-| ------- | :----: | ----------- |
+| Feature | Status | Implementation | Description |
+| ------- | :----: | :------------: | ----------- |
 | **Account & Security** |
-| User Authentication | ✅ | Register, login, password reset and banning functionality |
-| Email Verification | ✅ | Secure account creation with email verification |
-| CAPTCHA Protection | ✅ | Bot protection using hCaptcha integration |
-| CORS Protection | ✅ | Protection for API endpoints |
-| Session management | ✅ | Management of users sessions for security |
-| Account management | ✅ | Functionality for the user to delete their account or change password |
-| TOS and privacy policy | ✅ | Legal documentation for TOS, privacy policy and copyright |
+| User Authentication | ✅ | Supabase/Vercel | Register, login, password reset and banning functionality |
+| Email Verification | ✅ | Supabase/Vercel | Secure account creation with email verification |
+| CAPTCHA Protection | ✅ | Client/Vercel | Bot protection using hCaptcha integration |
+| CORS Protection | ✅ | Vercel | Protection for API endpoints |
+| Session management | ✅ | Supabase | Management of users sessions for security |
+| Account management | ✅ | Supabase | Functionality for the user to delete their account or change password |
+| TOS and privacy policy | ✅ | Client | Legal documentation for TOS, privacy policy and copyright |
 | **Video Management** |
-| Video Upload | ✅ | Direct browser video upload with progress tracking |
-| Video Management | ✅ | Dashboard to copy embeds and delete videos |
-| Video Reporting | ✅ | Reporting tools for content that violates the TOS of the service |
-| Video Processing | 🚧 | Automatic transcoding for web compatibility |
-| Custom Thumbnails | ⏳ | Upload or auto-generate video thumbnails |
-| Video Compression | ⏳ | Automatic lossless compression to save bandwidth and disk space |
-| Increased File Size Limit | ⏳ | Support for larger video file uploads |
+| Video Upload | ✅ | Client/Supabase | Direct browser video upload with progress tracking |
+| Video Management | ✅ | Client/Supabase | Dashboard to copy embeds and delete videos |
+| Video Reporting | ✅ | Vercel/Supabase | Reporting tools for content that violates the TOS of the service |
+| Video Processing | 🚧 | Supabase | Automatic transcoding for web compatibility |
+| Custom Thumbnails | ⏳ | Supabase | Upload or auto-generate video thumbnails |
+| Video Compression | ⏳ | Supabase | Automatic lossless compression to save bandwidth and disk space |
+| Increased File Size Limit | ⏳ | Supabase | Support for larger video file uploads |
 | **Embedding & Integration** |
-| Embedding API | ✅ | Embed videos across platforms with responsive sizing |
-| Direct Sharing | ✅ | Generate direct links and embed codes |
-| oEmbed Support | ✅ | Standard oEmbed protocol for platform compatibility |
-| Social Media Preview | ⏳ | Optimized metadata for social media platforms (Open Graph, Twitter cards) |
-| Embedly Support | 🚧 | Embedly support for platform compatibility |
-| Platform Support | 🚧 | Works with Patreon, Reddit, WordPress, and more |
+| Embedding API | ✅ | Vercel | Embed videos across platforms with responsive sizing |
+| Direct Sharing | ✅ | Client | Generate direct links and embed codes |
+| oEmbed Support | ✅ | Vercel | Standard oEmbed protocol for platform compatibility |
+| Social Media Preview | ⏳ | Vercel | Optimized metadata for social media platforms (Open Graph, Twitter cards) |
+| Embedly Support | 🚧 | Vercel/Client | Embedly support for platform compatibility |
+| Platform Support | 🚧 | Vercel/Client | Works with Patreon, Reddit, WordPress, and more |
 | **Player Features** |
-| Responsive Player | ✅ | Adapts to different screen sizes and devices |
-| Player.js Integration | ✅ | Custom HTML5 video player with event tracking and management |
-| Custom Player Branding | ✅ | Embedeon branding in the video player |
-| Preloading & Lazy Loading | ✅ | Optimize loading performance for smoother playback experience |
-| Adaptive Bitrate Streaming | ⏳ | Automatically adjust quality based on viewer's connection |
+| Responsive Player | ✅ | Client | Adapts to different screen sizes and devices |
+| Player.js Integration | ✅ | Client | Custom HTML5 video player with event tracking and management |
+| Custom Player Branding | ✅ | Client | Embedeon branding in the video player |
+| Preloading & Lazy Loading | ✅ | Client | Optimize loading performance for smoother playback experience |
+| Adaptive Bitrate Streaming | ⏳ | Client/Supabase | Automatically adjust quality based on viewer's connection |
 | **Analytics & Documentation** |
-| API Documentation | ✅ | Developer documentation |
-| Analytics | ⏳ | Basic view tracking |
-| Referrer Tracking | ⏳ | See which sites are embedding and driving traffic to videos |
+| API Documentation | ✅ | Client | Developer documentation |
+| Analytics | ⏳ | Supabase/Vercel | Basic view tracking |
+| Referrer Tracking | ⏳ | Vercel/Supabase | See which sites are embedding and driving traffic to videos |
 | **Administration & Platform** |
-| Report Notifications | ⏳ | Admin notifications for new content reports |
-| Custom Domain | ⏳ | Dedicated domain name for the platform |
-| Donation Information | ⏳ | Provide ways for users to support the platform |
+| Report Notifications | ⏳ | Vercel/Supabase | Admin notifications for new content reports |
+| Custom Domain | ⏳ | External | Dedicated domain name for the platform |
+| Donation Information | ⏳ | Client | Provide ways for users to support the platform |
+
+```
+  Client: Features implemented in the browser with JavaScript/React
+  Vercel: Server-side features running on Vercel (API routes, server components)
+  Supabase: Server-side features implemented in Supabase (database, storage, auth, etc.)
+  External: Features that require external services or configuration
+```
 
 ---
 
