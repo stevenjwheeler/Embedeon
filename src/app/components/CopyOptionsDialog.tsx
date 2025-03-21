@@ -25,7 +25,6 @@ import { useEffect, useState } from "react";
 interface CopyOptionsDialogProps {
   isOpen: boolean;
   onClose: () => void;
-  videoUrl: string;
   userId: string;
   videoId: string;
 }

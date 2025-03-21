@@ -230,7 +230,7 @@ export const changeUserPassword = async (
   try {
     // First verify the current password by signing in with it
     const { error: signInError } = await supabase.auth.signInWithPassword({
-      email: (await supabase.auth.getUser()).data.user?.email || '',
+      email: (await supabase.auth.getUser()).data.user?.email ?? '',
       password: currentPassword,
     });
     

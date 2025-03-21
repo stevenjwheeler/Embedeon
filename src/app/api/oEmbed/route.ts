@@ -5,7 +5,7 @@ export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
   const url = searchParams.get('url');
   const referrer = searchParams.get('referrer');
-  const format = searchParams.get('format') || 'json';
+  const format = searchParams.get('format') ?? 'json';
 
   if (!url) {
     return NextResponse.json({ error: 'Missing URL parameter' }, { status: 400 });

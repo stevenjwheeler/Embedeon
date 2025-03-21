@@ -94,7 +94,7 @@ const AuthForm = ({
           setShowVerificationMessage(true);
         }
       } else {
-        success = await loginUser(data.email, data.password, onAuthSuccess);
+        await loginUser(data.email, data.password, onAuthSuccess);
       }
     } catch (error: unknown) {
       // Capture the error
@@ -248,7 +248,7 @@ const AuthForm = ({
               >
                 <HCaptcha
                   ref={captchaRef}
-                  sitekey={process.env.NEXT_PUBLIC_HCAPTCHA_SITE_KEY || ""}
+                  sitekey={process.env.NEXT_PUBLIC_HCAPTCHA_SITE_KEY ?? ""}
                   onVerify={(token) => {
                     setCaptchaToken(token);
                   }}

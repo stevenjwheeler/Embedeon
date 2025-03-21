@@ -15,8 +15,7 @@ import {
   Button, 
   Input,
 } from "@chakra-ui/react";
-import { Toaster } from "@/components/ui/toaster";
-import { toaster } from "@/components/ui/toaster";
+import { Toaster, toaster } from "@/components/ui/toaster";
 import { Field } from "@/components/ui/field";
 import { completePasswordReset, validateResetToken } from "@/app/utils";
 import { useForm } from "react-hook-form";

@@ -21,7 +21,7 @@ export const submitReport = async (reportData: ReportData): Promise<boolean> => 
     const { error } = await supabase
       .from('reports')
       .insert({
-        user_id: user?.id || null, // Include user ID if logged in
+        user_id: user?.id ?? null, // Include user ID if logged in
         embed_link: reportData.embedLink,
         reason: reportData.reason,
         email: reportData.email
