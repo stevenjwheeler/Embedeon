@@ -84,19 +84,46 @@ export default function VideoPage() {
         strategy="afterInteractive"
       />
       {videoUrl && (
-        <video
-          ref={videoRef}
-          src={videoUrl}
-          controls
-          playsInline
-          data-referrer={referrer || ""}
-          style={{
-            maxWidth: "100%",
-            maxHeight: "100%",
-            width: "100%",
-            height: "100%"
-          }}
-        />
+        <div style={{ position: "relative", width: "100%", height: "100%" }}>
+          <video
+            ref={videoRef}
+            src={videoUrl}
+            controls
+            playsInline
+            data-referrer={referrer || ""}
+            style={{
+              maxWidth: "100%",
+              maxHeight: "100%",
+              width: "100%",
+              height: "100%"
+            }}
+          />
+          <a 
+            href="https://embedeon.oasislab.co.uk" 
+            target="_blank" 
+            rel="noopener noreferrer"
+            style={{
+              position: "absolute",
+              top: "10px",
+              right: "10px",
+              background: "rgba(0,0,0,0.7)",
+              padding: "5px 10px",
+              borderRadius: "4px",
+              fontSize: "12px",
+              color: "white",
+              textDecoration: "none",
+              display: "flex",
+              alignItems: "center",
+              transition: "background 0.2s ease",
+              cursor: "pointer"
+            }}
+            onMouseOver={(e) => e.currentTarget.style.background = "rgba(0,0,0,0.9)"}
+            onMouseOut={(e) => e.currentTarget.style.background = "rgba(0,0,0,0.7)"}
+          >
+            <span style={{ marginRight: "4px" }}>Powered by</span>
+            <strong>Embedeon</strong>
+          </a>
+        </div>
       )}
     </>
   );
