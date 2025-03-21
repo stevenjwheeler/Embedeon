@@ -19,6 +19,19 @@ export default function VideoPage() {
     description: 'Video hosted on Embedeon',
     oEmbedUrl: '',
   });
+  const [brandingVisible, setBrandingVisible] = useState(true);
+  const containerRef = useRef<HTMLDivElement>(null);
+  
+  // Fade out branding after delay
+  useEffect(() => {
+    if (brandingVisible) {
+      const timer = setTimeout(() => {
+        setBrandingVisible(false);
+      }, 5000); // 5 second delay before fade out
+      
+      return () => clearTimeout(timer);
+    }
+  }, [brandingVisible]);
 
   useEffect(() => {
     if (userid && videoid) {
@@ -51,12 +64,17 @@ export default function VideoPage() {
         });
         videoRef.current?.addEventListener("pause", () => {
           console.log("pause");
+          setBrandingVisible(true); // Show branding when video is paused
         });
         videoRef.current?.addEventListener("ended", () => {
           console.log("ended");
+          setBrandingVisible(true); // Show branding when video ends
         });
         videoRef.current?.addEventListener("seeked", () => {
           console.log("seeked");
+          setBrandingVisible(true); // Show branding when user seeks
+          // Hide after delay
+          setTimeout(() => setBrandingVisible(false), 5000);
         });
         videoRef.current?.addEventListener("volumechange", () => {
           console.log("volumechange");
@@ -84,7 +102,12 @@ export default function VideoPage() {
         strategy="afterInteractive"
       />
       {videoUrl && (
-        <div style={{ position: "relative", width: "100%", height: "100%" }}>
+        <div 
+          ref={containerRef}
+          style={{ position: "relative", width: "100%", height: "100%" }}
+          onMouseMove={() => setBrandingVisible(true)}
+          onMouseEnter={() => setBrandingVisible(true)}
+        >
           <video
             ref={videoRef}
             src={videoUrl}
@@ -114,10 +137,15 @@ export default function VideoPage() {
               textDecoration: "none",
               display: "flex",
               alignItems: "center",
-              transition: "background 0.2s ease",
-              cursor: "pointer"
+              transition: "opacity 0.5s ease, background 0.2s ease",
+              cursor: "pointer",
+              opacity: brandingVisible ? 1 : 0,
+              pointerEvents: brandingVisible ? "auto" : "none"
             }}
-            onMouseOver={(e) => e.currentTarget.style.background = "rgba(0,0,0,0.9)"}
+            onMouseOver={(e) => {
+              e.currentTarget.style.background = "rgba(0,0,0,0.9)";
+              setBrandingVisible(true);
+            }}
             onMouseOut={(e) => e.currentTarget.style.background = "rgba(0,0,0,0.7)"}
           >
             <span style={{ marginRight: "4px" }}>Powered by</span>
