@@ -27,6 +27,7 @@ interface CopyOptionsDialogProps {
   onClose: () => void;
   userId: string;
   videoId: string;
+  videoUrl: string;
 }
 
 const CopyOptionsDialog = ({
