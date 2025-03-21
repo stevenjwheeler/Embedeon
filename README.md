@@ -34,8 +34,8 @@ Embedeon is a free service that allows users to upload videos and then embed the
 | **Player Features** |
 | Responsive Player | ✅ | Adapts to different screen sizes and devices |
 | Player.js Integration | ✅ | Custom HTML5 video player with event tracking and management |
-| Custom Player Controls | ⏳ | Report button and Embedeon branding in the video player |
-| Preloading & Lazy Loading | ⏳ | Optimize loading performance for smoother playback experience |
+| Custom Player Branding | ✅ | Embedeon branding in the video player |
+| Preloading & Lazy Loading | ✅ | Optimize loading performance for smoother playback experience |
 | Adaptive Bitrate Streaming | ⏳ | Automatically adjust quality based on viewer's connection |
 | **Analytics & Documentation** |
 | API Documentation | ✅ | Developer documentation |
