@@ -42,3 +42,7 @@ next-env.d.ts
 
 # notes
 notes.md
+
+sonar-project.properties
+.vscode
+.scannerwork
