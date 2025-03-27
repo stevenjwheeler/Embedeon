@@ -46,3 +46,8 @@ export const submitReport = async (reportData: ReportData): Promise<boolean> => 
     return false;
   }
 };
+
+export const submitFeedback = async (feedback: string): Promise<boolean> => {
+  // not implemented
+  return false;
+};
