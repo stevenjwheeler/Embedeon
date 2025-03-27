@@ -7,8 +7,8 @@ import {
   Input,
   Button,
   Box,
-  HStack,
   Text,
+  Flex,
 } from "@chakra-ui/react";
 import { Field } from "@/components/ui/field";
 import { toaster } from "@/components/ui/toaster";
@@ -274,7 +274,12 @@ const AuthForm = ({
             {isRegistering ? "Register" : "Login"}
           </Button>
 
-          <HStack width="full" justify="space-between">
+          <Flex 
+            width="full" 
+            direction={{ base: "column", sm: "row" }} 
+            justify="space-between"
+            gap={2}
+          >
             {!isRegistering && (
               <Button
                 variant="outline"
@@ -282,6 +287,7 @@ const AuthForm = ({
                 loading={isResetProcessing}
                 loadingText="Sending..."
                 size="sm"
+                width={{ base: "full", sm: "auto" }}
               >
                 Forgot password
               </Button>
@@ -291,12 +297,15 @@ const AuthForm = ({
               type="button"
               variant="outline"
               size="sm"
+              width={{ base: "full", sm: "auto" }}
+              ml={{ base: 0, sm: !isRegistering ? 2 : 0 }}
+              alignSelf={{ base: "stretch", sm: isRegistering ? "flex-end" : "auto" }}
             >
               {isRegistering
                 ? "Login to an existing account"
                 : "Register a new account"}
             </Button>
-          </HStack>
+          </Flex>
         </VStack>
       )}
     </Box>
