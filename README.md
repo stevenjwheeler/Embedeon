@@ -24,6 +24,7 @@ Embedeon is a free service that allows users to upload videos and then embed the
 | Custom Thumbnails | ⏳ | Supabase | Upload or auto-generate video thumbnails |
 | Video Compression | ⏳ | Supabase | Automatic lossless compression to save bandwidth and disk space |
 | Increased File Size Limit | ⏳ | Supabase | Support for larger video file uploads |
+| Service Referrer Locking | ⏳ | Vercel/Client | Restrict videos to only play when referred from services such as Patreon |
 | **Embedding & Integration** |
 | Embedding API | ✅ | Vercel | Embed videos across platforms with responsive sizing |
 | Direct Sharing | ✅ | Client | Generate direct links and embed codes |
