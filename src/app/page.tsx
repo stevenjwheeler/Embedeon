@@ -65,7 +65,7 @@ const HomePage = () => {
         py={8}
       >
         <Toaster />
-        <Card.Root maxW="xl" w="full" shadow="xl">
+        <Card.Root maxW={{ base: "100%", sm: "90%", md: "75%", lg: "50%" }} w="full" shadow="xl">
           <CardHeader display="flex" justifyContent="space-between">
             <HStack>
               <Heading as="h1" size="xl">

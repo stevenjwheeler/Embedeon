@@ -124,13 +124,23 @@ const VideoList = ({ videos, fetchVideos }: VideoListProps) => {
               >
                 <CardHeader>
                   <Heading size="sm" title={video.originalname}>
-                    {video.originalname}
-                    <Text fontSize="sm" color="gray.500">
+                    <Text 
+                      overflow="hidden" 
+                      textOverflow="ellipsis"
+                    >
+                      {video.originalname}
+                    </Text>
+                    <Text 
+                      fontSize="sm" 
+                      color="gray.500" 
+                      overflow="hidden" 
+                      textOverflow="ellipsis"
+                    >
                       {formatDateToLocal(video.uploaddatetime)}
                     </Text>
                   </Heading>
                 </CardHeader>
-                <CardFooter pt={2}>
+                <CardFooter pt={2} display="flex" flexWrap="wrap" gap={2}>
                   <Button
                     colorScheme="blue"
                     size="sm"
@@ -143,7 +153,6 @@ const VideoList = ({ videos, fetchVideos }: VideoListProps) => {
                     color={"white"}
                     size="sm"
                     onClick={() => onDeleteClick(video)}
-                    ml={2}
                   >
                     Delete
                   </Button>
