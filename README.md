@@ -43,7 +43,7 @@ Embedeon is a free service that allows users to upload videos and then embed the
 | Analytics | 🚧 | Supabase/Vercel | Basic view tracking |
 | Referrer Tracking | ⏳ | Vercel/Supabase | See which sites are embedding and driving traffic to videos |
 | **Administration & Platform** |
-| Platform issue/feedback form | 🚧 | Vercel/Supabase | Form for submission of issues or feedback |
+| Platform issue/feedback form | ✅ | Vercel/Supabase | Form for submission of issues or feedback |
 | Report Notifications | ⏳ | Vercel/Supabase | Admin notifications for new report submissions, including content reports and platform issue/feedback |
 | Custom Domain | ⏳ | External | Dedicated domain name for the platform |
 | Donation Information | ⏳ | Client | Provide ways for users to support the platform |
