@@ -45,7 +45,7 @@ const VideoUpload = ({ fetchVideos }: VideoUploadProps) => {
   };
 
   return (
-    <VStack gap={4} width="full">
+    <VStack gap={4} maxW={{ base: "100%", sm: "90%", md: "80%", lg: "70%" }} w="full">
       <Input 
         ref={fileInputRef}
         type="file" 
